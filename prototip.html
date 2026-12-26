@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onlayn Kuzatuv — Interaktiv Prototip</title>
+  <style>
+    /* DESIGN.md — Variant A: Sokin Akademiya tokenlari */
+    :root {
+      --fon: #F8F9FA;
+      --sirt: #FFFFFF;
+      --matn: #111827;
+      --matn-ikkinchi: #4B5563;
+      --asosiy: #1E3A5F;
+      --asosiy-hover: #162C49;
+      --urgu: #B45309;
+      --urgu-fon: #FFFBEB;
+      --muvaffaqiyat: #15803D;
+      --muvaffaqiyat-fon: #F0FDF4;
+      --xato: #B91C1C;
+      --xato-fon: #FEF2F2;
+      --chegara: #E5E7EB;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --soya: 0 4px 16px rgba(17, 24, 39, 0.08);
+      --shrift-sarlavha: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --shrift-matn: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--shrift-matn);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--matn);
+      background: #E9ECEF;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Prototip boshqaruv satri (chizma ramkasi) */
+    .proto-bar {
+      background: #111827;
+      color: #F9FAFB;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .proto-badge {
+      color: #D1D5DB;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .proto-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .proto-btn {
+      background: transparent;
+      color: #D1D5DB;
+      border: 1px solid #374151;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .proto-btn:hover { background: #1F2937; color: #FFFFFF; }
+    .proto-btn.active { background: var(--asosiy); border-color: var(--asosiy); color: #FFFFFF; font-weight: 500; }
+
+    /* Ramka konteyneri */
+    .stage {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 32px;
+    }
+
+    .frame {
+      width: 100%;
+      max-width: 1280px;
+      min-height: 760px;
+      background: var(--fon);
+      border: 1px solid #D1D5DB;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--soya);
+      transition: max-width 0.2s ease;
+    }
+
+    .frame.mobile {
+      max-width: 390px;
+      min-height: 780px;
+      border: 6px solid #1F2937;
+      border-radius: 28px;
+    }
+
+    /* Umumiy komponentlar */
+    .topbar {
+      height: 56px;
+      min-height: 56px;
+      background: var(--sirt);
+      border-bottom: 1px solid var(--chegara);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .frame.mobile .topbar { padding: 0 14px; }
+
+    .brand {
+      font-family: var(--shrift-sarlavha);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--matn);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--asosiy);
+      display: inline-block;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+
+    .nav-link {
+      background: transparent;
+      border: none;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--matn-ikkinchi);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .nav-link:hover { background: var(--fon); color: var(--matn); }
+    .nav-link.active { background: #EEF2F6; color: var(--asosiy); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-sm { padding: 5px 10px; font-size: 13px; }
+    .btn-primary { background: var(--asosiy); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--asosiy-hover); }
+    .btn-secondary { background: var(--sirt); color: var(--matn); border-color: var(--chegara); }
+    .btn-secondary:hover { background: var(--fon); }
+    .btn-danger { background: var(--sirt); color: var(--xato); border-color: #FECACA; }
+    .btn-danger:hover { background: var(--xato-fon); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      background: var(--sirt);
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--matn);
+      outline: none;
+    }
+
+    .input:focus { border-color: var(--asosiy); }
+
+    .card {
+      background: var(--sirt);
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-neutral { background: #F3F4F6; color: var(--matn-ikkinchi); }
+    .badge-ok { background: var(--muvaffaqiyat-fon); color: var(--muvaffaqiyat); }
+    .badge-warn { background: var(--urgu-fon); color: var(--urgu); }
+    .badge-err { background: var(--xato-fon); color: var(--xato); }
+    .badge-primary { background: #EEF2F6; color: var(--asosiy); }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-ok { background: var(--muvaffaqiyat); }
+    .dot-warn { background: var(--urgu); }
+    .dot-err { background: var(--xato); }
+
+    .page-body {
+      padding: 24px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .frame.mobile .page-body { padding: 16px; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    h1 { font-family: var(--shrift-sarlavha); font-size: 24px; font-weight: 600; }
+    h2 { font-family: var(--shrift-sarlavha); font-size: 18px; font-weight: 600; }
+    h3 { font-family: var(--shrift-sarlavha); font-size: 15px; font-weight: 600; }
+
+    .muted { color: var(--matn-ikkinchi); }
+    .small { font-size: 12px; }
+
+    /* Xonalar ro'yxati */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .frame.mobile .rooms-grid { grid-template-columns: 1fr; }
+
+    .room-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .room-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .room-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--chegara);
+      flex-wrap: wrap;
+    }
+
+    /* Form markazi */
+    .center-box {
+      max-width: 520px;
+      margin: 24px auto;
+    }
+
+    .frame.mobile .center-box { margin: 8px auto; }
+
+    .field { margin-bottom: 16px; }
+    .label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--chegara);
+      background: var(--sirt);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--matn-ikkinchi);
+    }
+
+    .seg-btn.active {
+      border-color: var(--asosiy);
+      background: #EEF2F6;
+      color: var(--asosiy);
+    }
+
+    .link-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--fon);
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    /* O'quvchi kirish & dars */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--fon);
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      background: #F3F6FA;
+      border: 1px solid #D8E2EE;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .consent-row input { margin-top: 3px; accent-color: var(--asosiy); }
+
+    .student-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px;
+      gap: 14px;
+    }
+
+    .teacher-screen {
+      flex: 1;
+      min-height: 440px;
+      background: #1F2937;
+      border-radius: var(--radius-md);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #E5E7EB;
+      padding: 24px;
+      text-align: center;
+      border: 1px solid var(--chegara);
+    }
+
+    .frame.mobile .teacher-screen { min-height: 360px; }
+
+    .teacher-pip {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 170px;
+      height: 105px;
+      background: #111827;
+      border: 1px solid #4B5563;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #F3F4F6;
+    }
+
+    .frame.mobile .teacher-pip { width: 112px; height: 74px; right: 10px; bottom: 10px; }
+
+    .student-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--sirt);
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Kuzatuv paneli (Ekran 5) */
+    .monitor-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      min-height: 0;
+    }
+
+    .frame.mobile .monitor-layout { grid-template-columns: 1fr; }
+
+    .monitor-main {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .filters-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .pill {
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--chegara);
+      background: var(--sirt);
+      color: var(--matn-ikkinchi);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pill.active {
+      background: var(--asosiy);
+      border-color: var(--asosiy);
+      color: #FFFFFF;
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .frame.mobile .tiles-grid { grid-template-columns: 1fr; }
+
+    .tile {
+      background: var(--sirt);
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tile:hover { border-color: #9CA3AF; }
+    .tile.selected { border: 2px solid var(--asosiy); }
+    .tile.state-warn { border: 2px solid var(--urgu); }
+    .tile.state-err { border: 2px solid var(--xato); }
+
+    .tile-media {
+      height: 136px;
+      background: #F1F5F9;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 2px;
+      padding: 6px;
+    }
+
+    .screen-mock {
+      background: #FFFFFF;
+      border: 1px solid var(--chegara);
+      border-radius: 4px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--matn-ikkinchi);
+    }
+
+    .mock-line { height: 5px; background: #E5E7EB; border-radius: 2px; }
+    .mock-line.short { width: 60%; }
+
+    .cam-mock {
+      background: #1F2937;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #E5E7EB;
+      font-size: 11px;
+      gap: 4px;
+    }
+
+    .avatar-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #374151;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .tile-meta {
+      padding: 8px 10px;
+      border-top: 1px solid var(--chegara);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tile-name { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Jadval ko'rinishi */
+    .table-wrap {
+      background: var(--sirt);
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--chegara); }
+    th { font-size: 12px; font-weight: 500; color: var(--matn-ikkinchi); background: var(--fon); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--fon); }
+
+    /* O'ng yon panel (Inspector Drawer) */
+    .inspector {
+      background: var(--sirt);
+      border-left: 1px solid var(--chegara);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .frame.mobile .inspector { border-left: none; border-top: 1px solid var(--chegara); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--chegara);
+    }
+
+    .tab-btn {
+      padding: 11px 6px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--matn-ikkinchi);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      color: var(--asosiy);
+      border-bottom-color: var(--asosiy);
+    }
+
+    .inspector-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .log-row {
+      padding: 9px 10px;
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: var(--sirt);
+    }
+
+    .log-row:hover { background: var(--fon); }
+
+    .wait-row {
+      padding: 10px;
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Banner va Holatlar */
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--chegara);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .banner-ok { background: var(--muvaffaqiyat-fon); border-color: #BBF7D0; color: var(--muvaffaqiyat); }
+    .banner-err { background: var(--xato-fon); border-color: #FECACA; color: var(--xato); }
+
+    .empty-state {
+      background: var(--sirt);
+      border: 1px solid var(--chegara);
+      border-radius: var(--radius-md);
+      padding: 48px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .skeleton {
+      background: #E5E7EB;
+      border-radius: 4px;
+      height: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      box-shadow: var(--soya);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Prototip boshqaruv satri -->
+  <div class="proto-bar">
+    <span class="proto-badge">Prototip — chizma, mahsulot kodi emas</span>
+    <div class="proto-group" id="screen-nav">
+      <button class="proto-btn active" data-screen="rooms">1. Xonalar</button>
+      <button class="proto-btn" data-screen="create">2. Yangi xona</button>
+      <button class="proto-btn" data-screen="join">3. O'quvchi kirish</button>
+      <button class="proto-btn" data-screen="lesson">4. O'quvchi dars</button>
+      <button class="proto-btn" data-screen="panel">5. Kuzatuv paneli</button>
+      <button class="proto-btn" data-screen="archive">6. Arxiv</button>
+    </div>
+    <div class="proto-group">
+      <button class="proto-btn active" id="vp-desktop">Keng 1280px</button>
+      <button class="proto-btn" id="vp-mobile">Telefon 390px</button>
+      <span style="color:#4B5563; margin: 0 4px;">|</span>
+      <button class="proto-btn active" data-state="normal">Oddiy</button>
+      <button class="proto-btn" data-state="empty">Bo'sh</button>
+      <button class="proto-btn" data-state="loading">Yuklanmoqda</button>
+      <button class="proto-btn" data-state="error">Xato</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="frame" id="app-frame"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      screen: 'rooms',
+      viewport: 'desktop',
+      uiState: 'normal',
+      newRoomType: 'Imtihon',
+      createdRoom: null,
+      studentConsent: false,
+      studentWaiting: false,
+      panelView: 'grid', // 'grid' | 'table'
+      panelFilter: 'all', // 'all' | 'warn' | 'err'
+      panelTab: 'detail', // 'detail' | 'waiting' | 'logs'
+      recording: true,
+      selectedStudentId: 1,
+      justClosedRoom: false,
+      archiveQuery: '',
+      archiveOpenLogId: null,
+      rooms: [
+        { id: 'math-9a', name: 'Matematika — 9-A guruh', type: 'Imtihon', status: 'faol', active: 14, total: 15, link: 'https://kuzatuv.uz/xona/math-9a' },
+        { id: 'ielts-mock', name: 'IELTS Writing Mock', type: 'Imtihon', status: 'kutilmoqda', active: 0, total: 12, link: 'https://kuzatuv.uz/xona/ielts-mock' },
+        { id: 'eng-b1', name: 'Ingliz tili — B1 guruh', type: 'Dars', status: 'faol', active: 9, total: 10, link: 'https://kuzatuv.uz/xona/eng-b1' },
+        { id: 'fiz-10', name: 'Fizika — Oraliq nazorat', type: 'Imtihon', status: 'yakunlandi', active: 11, total: 11, link: 'https://kuzatuv.uz/xona/fiz-10' }
+      ],
+      students: [
+        { id: 1, name: 'Sardor Karimov', initials: 'SK', status: 'warn', label: 'Oynani almashtirdi · 18s', net: 'Yaxshi', device: 'Noutbuk', screenText: 'Matematika test #14', alerts: 2 },
+        { id: 2, name: 'Malika Rustamova', initials: 'MR', status: 'ok', label: 'Faol', net: 'Yaxshi', device: 'Noutbuk', screenText: 'Geometriya masala #7', alerts: 0 },
+        { id: 3, name: 'Jasur Toshmatov', initials: 'JT', status: 'err', label: 'Uzildi · 1 daq', net: 'Uzildi', device: 'Noutbuk', screenText: 'Aloqa uzildi', alerts: 1 },
+        { id: 4, name: 'Aziza Norova', initials: 'AN', status: 'ok', label: 'Faol', net: 'O\'rta', device: 'Telefon', screenText: 'Frontal kamera + oyna', alerts: 0 },
+        { id: 5, name: 'Bekzod Alimov', initials: 'BA', status: 'warn', label: 'Kamera o\'chdi', net: 'Yaxshi', device: 'Noutbuk', screenText: 'Matematika test #12', alerts: 1 },
+        { id: 6, name: 'Dilshod Usmonov', initials: 'DU', status: 'ok', label: 'Faol', net: 'Yaxshi', device: 'Noutbuk', screenText: 'Matematika test #15', alerts: 0 }
+      ],
+      waitingList: [
+        { id: 101, name: 'Madina Saidova', device: 'Noutbuk (Kamera + Ekran)' },
+        { id: 102, name: 'Otabek Xolmatov', device: 'Telefon (Frontal kamera)' }
+      ],
+      logs: [
+        { time: '19:18', studentId: 5, text: 'Bekzod Alimov kamerani o\'chirdi', level: 'warn' },
+        { time: '19:15', studentId: 2, text: 'Malika Rustamova aloqaga qaytdi', level: 'ok' },
+        { time: '19:12', studentId: 1, text: 'Sardor Karimov boshqa oynaga o\'tdi (18 soniya)', level: 'warn' },
+        { time: '19:09', studentId: 3, text: 'Jasur Toshmatov aloqasi uzildi', level: 'err' }
+      ],
+      archives: [
+        { id: 1, name: 'Matematika — 9-A guruh', date: '2026-12-26', duration: '00:42:18', alerts: 3, expires: '7 kun qoldi', events: ['19:12 — Sardor Karimov boshqa oynaga o\'tdi (18s)', '19:18 — Bekzod Alimov kamerani o\'chirdi', '19:09 — Jasur Toshmatov uzildi'] },
+        { id: 2, name: 'Fizika — Oraliq nazorat', date: '2026-12-25', duration: '01:15:00', alerts: 1, expires: '6 kun qoldi', events: ['15:40 — Azizbek Qodirov boshqa oynaga o\'tdi (9s)'] },
+        { id: 3, name: 'Ingliz tili — B1 guruh', date: '2026-12-24', duration: '00:58:10', alerts: 0, expires: '5 kun qoldi', events: ['Qoidabuzarlik qayd etilmagan'] }
+      ]
+    };
+
+    const frame = document.getElementById('app-frame');
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function go(screen) {
+      state.screen = screen;
+      document.querySelectorAll('#screen-nav .proto-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.screen === screen);
+      });
+      render();
+    }
+
+    function renderErrorState(title, desc) {
+      return `
+        <div class="banner banner-err">
+          <div>
+            <strong>${title}</strong><br/>
+            <span>${desc}</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="setUiState('normal')">Qayta urinib ko'ring</button>
+        </div>
+      `;
+    }
+
+    function renderSkeletonCards(count = 4) {
+      let html = '<div class="rooms-grid">';
+      for (let i = 0; i < count; i++) {
+        html += `<div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="skeleton" style="width:65%;height:18px;"></div>
+          <div class="skeleton" style="width:40%;"></div>
+          <div class="skeleton" style="width:100%;height:32px;margin-top:8px;"></div>
+        </div>`;
+      }
+      return html + '</div>';
+    }
+
+    function renderTopNav(active) {
+      return `
+        <div class="topbar">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div class="brand"><span class="brand-dot"></span> Onlayn Kuzatuv</div>
+            <div class="nav-links">
+              <button class="nav-link ${active === 'rooms' ? 'active' : ''}" onclick="go('rooms')">Xonalar</button>
+              <button class="nav-link ${active === 'archive' ? 'active' : ''}" onclick="go('archive')">Arxiv</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openCreate()">+ Yangi xona</button>
+        </div>
+      `;
+    }
+
+    function renderRooms() {
+      let content = '';
+      if (state.uiState === 'loading') {
+        content = renderSkeletonCards(4);
+      } else if (state.uiState === 'empty') {
+        content = `
+          <div class="empty-state">
+            <h2>Hali xona ochilmagan</h2>
+            <p class="muted">Birinchi dars yoki imtihon xonasini ochib, o'quvchilarga havola yuboring.</p>
+            <button class="btn btn-primary" onclick="openCreate()">Birinchi xonani ochish</button>
+          </div>
+        `;
+      } else {
+        const errHtml = state.uiState === 'error'
+          ? renderErrorState('Xonalarni yuklashda xato', 'Internet aloqasini tekshiring va qayta urinib ko\'ring.')
+          : '';
+        const cards = state.rooms.map(r => {
+          const badgeCls = r.status === 'faol' ? 'badge-ok' : (r.status === 'kutilmoqda' ? 'badge-warn' : 'badge-neutral');
+          return `
+            <div class="card room-card">
+              <div class="room-top">
+                <div>
+                  <h3>${r.name}</h3>
+                  <div class="muted small" style="margin-top:4px;">${r.type} · <span class="tabular">${r.active}/${r.total}</span> ishtirokchi</div>
+                </div>
+                <span class="badge ${badgeCls}">${r.status}</span>
+              </div>
+              <div class="room-actions">
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-secondary btn-sm" onclick="copyText('${r.link}')">Havolani nusxalash</button>
+                  <button class="btn btn-secondary btn-sm" onclick="go('join')">O'quvchi ko'rinishi</button>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="go('panel')">Panelga kirish</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        content = errHtml + `<div class="rooms-grid">${cards}</div>`;
+      }
+
+      return `
+        ${renderTopNav('rooms')}
+        <div class="page-body">
+          <div class="page-header">
+            <div>
+              <h1>Xonalar ro'yxati</h1>
+              <p class="muted small">Faol va yakunlangan dars hamda imtihon xonalari</p>
+            </div>
+          </div>
+          ${content}
+        </div>
+      `;
+    }
+
+    function renderCreate() {
+      const errHtml = state.uiState === 'error'
+        ? renderErrorState('Xona yaratib bo\'lmadi', 'Serverga ulanishda xato yuz berdi.')
+        : '';
+
+      if (state.createdRoom) {
+        return `
+          ${renderTopNav('rooms')}
+          <div class="page-body">
+            <div class="card center-box">
+              <span class="badge badge-ok" style="margin-bottom:10px;">Xona tayyor</span>
+              <h2 style="margin-bottom:6px;">${state.createdRoom.name}</h2>
+              <p class="muted small" style="margin-bottom:16px;">${state.createdRoom.type} · Ushbu havolani o'quvchilarga yuboring:</p>
+              <div class="link-box" style="margin-bottom:16px;">
+                <span style="flex:1;">${state.createdRoom.link}</span>
+                <button class="btn btn-secondary btn-sm" onclick="copyText('${state.createdRoom.link}')">Nusxalash</button>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+                <button class="btn btn-secondary" onclick="go('join')">O'quvchi sifatida ochish</button>
+                <button class="btn btn-primary" onclick="go('panel')">Kuzatuv panelini ochish</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        ${renderTopNav('rooms')}
+        <div class="page-body">
+          <div class="card center-box">
+            <h2 style="margin-bottom:4px;">Yangi xona yaratish</h2>
+            <p class="muted small" style="margin-bottom:18px;">Xona nomi va turini kiriting — noyob havola avtomatik yaratiladi.</p>
+            ${errHtml}
+            <div class="field">
+              <label class="label" for="room-name">Xona nomi</label>
+              <input id="room-name" class="input" placeholder="Masalan: Matematika — 9-B guruh" value="Matematika — 9-B guruh" />
+            </div>
+            <div class="field">
+              <label class="label">Xona turi</label>
+              <div class="segmented">
+                <button class="seg-btn ${state.newRoomType === 'Dars' ? 'active' : ''}" onclick="setRoomType('Dars')">Dars</button>
+                <button class="seg-btn ${state.newRoomType === 'Imtihon' ? 'active' : ''}" onclick="setRoomType('Imtihon')">Imtihon</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+              <button class="btn btn-secondary" onclick="go('rooms')">Bekor qilish</button>
+              <button class="btn btn-primary" onclick="submitCreateRoom()">Xona ochish</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJoin() {
+      const isMobile = state.viewport === 'mobile';
+      const errHtml = state.uiState === 'error'
+        ? renderErrorState('Kamera yoki ekran ruxsati berilmadi', 'Brauzer sozlamalaridan kamera va ekran ulashishga ruxsat bering.')
+        : '';
+
+      if (state.studentWaiting || state.uiState === 'loading') {
+        return `
+          <div class="topbar">
+            <div class="brand"><span class="brand-dot"></span> Onlayn Kuzatuv</div>
+            <span class="badge badge-primary">Imtihon</span>
+          </div>
+          <div class="page-body">
+            <div class="card center-box" style="text-align:center;padding:32px 20px;">
+              <span class="badge badge-warn" style="margin-bottom:12px;">Kutish ro'yxati</span>
+              <h2 style="margin-bottom:8px;">O'qituvchi tasdig'i kutilmoqda...</h2>
+              <p class="muted small" style="margin-bottom:20px;">Matematika — 9-A guruh. O'qituvchi sizni qabul qilishi bilan dars oynasi avtomatik ochiladi.</p>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="cancelWait()">Ortga</button>
+                <button class="btn btn-primary btn-sm" onclick="enterLesson()">Qabul qilindi (darsga o'tish)</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="topbar">
+          <div class="brand"><span class="brand-dot"></span> Onlayn Kuzatuv</div>
+          <span class="badge badge-primary">Imtihon</span>
+        </div>
+        <div class="page-body">
+          <div class="card center-box">
+            <h2 style="margin-bottom:4px;">Matematika — 9-A guruh</h2>
+            <p class="muted small" style="margin-bottom:16px;">Kirish uchun ismingizni yozing va kuzatuvga rozilik bering.</p>
+            ${errHtml}
+            <div class="field">
+              <label class="label" for="student-name">Ism va familiyangiz</label>
+              <input id="student-name" class="input" placeholder="Masalan: Sardor Karimov" value="Sardor Karimov" />
+            </div>
+            <div class="field">
+              <label class="label">Qurilma tekshiruvi (${isMobile ? 'Telefon rejimi' : 'Noutbuk rejimi'})</label>
+              <div class="check-list">
+                <div class="check-item">
+                  <span>${isMobile ? 'Frontal kamera' : 'Veb-kamera (360p)'}</span>
+                  <span class="badge badge-ok">Tayyor</span>
+                </div>
+                <div class="check-item">
+                  <span>${isMobile ? 'Oyna nazorati (Page Visibility)' : 'Noutbuk ekranini ulashish'}</span>
+                  <span class="badge badge-ok">Tayyor</span>
+                </div>
+              </div>
+              ${isMobile ? '<p class="muted small">Telefonda to\'liq ekran ulashish o\'rniga frontal kamera va oyna almashuvi nazorati ishlaydi.</p>' : ''}
+            </div>
+            <label class="consent-row">
+              <input type="checkbox" ${state.studentConsent ? 'checked' : ''} onchange="toggleConsent(this.checked)" />
+              <span>Dars/imtihon davomida kamera, ekran kuzatuvi va video yozuv olinishiga roziman.</span>
+            </label>
+            <button class="btn btn-primary" style="width:100%;" ${state.studentConsent ? '' : 'disabled'} onclick="joinWaiting()">Xonaga kirish</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLesson() {
+      return `
+        <div class="topbar">
+          <div class="brand"><span class="brand-dot"></span> Matematika — 9-A</div>
+          <span class="badge badge-ok"><span class="dot dot-ok"></span> Kuzatuv faol · Yozilmoqda</span>
+        </div>
+        <div class="student-stage">
+          ${state.uiState === 'error' ? renderErrorState('Internet aloqasi sust', 'Qayta ulanilmoqda. Oynani yopmang.') : ''}
+          <div class="teacher-screen">
+            <span class="badge badge-primary" style="margin-bottom:10px;">O'qituvchi ekrani</span>
+            <h2 style="color:#FFFFFF;margin-bottom:6px;">9-A sinf — Oraliq imtihon topshiriqlari</h2>
+            <p style="color:#9CA3AF;max-width:420px;font-size:13px;">Siz faqat o'qituvchini va uning ekranini ko'rasiz. Boshqa o'quvchilar maxfiylik uchun ko'rsatilmaydi.</p>
+            <div class="teacher-pip">
+              <div class="avatar-circle" style="margin-bottom:4px;">O'Q</div>
+              <span>O'qituvchi kamerasi</span>
+            </div>
+          </div>
+          <div class="student-footer">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="badge badge-ok">Kamera yoniq</span>
+              <span class="badge badge-ok">${state.viewport === 'mobile' ? 'Oyna nazorati faol' : 'Ekran ulashilgan'}</span>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="leaveLesson()">Darsdan chiqish</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPanel() {
+      const counts = {
+        all: state.students.length,
+        warn: state.students.filter(s => s.status === 'warn').length,
+        err: state.students.filter(s => s.status === 'err').length
+      };
+      const activeCount = state.students.filter(s => s.status !== 'err').length;
+      const filtered = state.students.filter(s => state.panelFilter === 'all' || s.status === state.panelFilter);
+      const selected = state.students.find(s => s.id === state.selectedStudentId) || state.students[0];
+
+      let mainContent = '';
+      if (state.uiState === 'loading') {
+        mainContent = renderSkeletonCards(6);
+      } else if (state.uiState === 'empty') {
+        mainContent = `
+          <div class="empty-state">
+            <h2>O'quvchilar kutilmoqda</h2>
+            <p class="muted">Xona havolasini o'quvchilarga yuboring — kirganlar shu yerda ko'rinadi.</p>
+            <button class="btn btn-primary" onclick="copyText('https://kuzatuv.uz/xona/math-9a')">Havolani nusxalash</button>
+          </div>
+        `;
+      } else if (state.panelView === 'grid') {
+        mainContent = `<div class="tiles-grid">${filtered.map(s => {
+          const tileCls = [
+            'tile',
+            s.status === 'warn' ? 'state-warn' : '',
+            s.status === 'err' ? 'state-err' : '',
+            selected && selected.id === s.id ? 'selected' : ''
+          ].join(' ');
+          const badgeCls = s.status === 'ok' ? 'badge-ok' : (s.status === 'warn' ? 'badge-warn' : 'badge-err');
+          return `
+            <div class="${tileCls}" onclick="selectStudent(${s.id})">
+              <div class="tile-media">
+                <div class="screen-mock">
+                  <strong style="color:var(--matn);">${s.device}</strong>
+                  <span>${s.screenText}</span>
+                  <div class="mock-line"></div>
+                  <div class="mock-line short"></div>
+                </div>
+                <div class="cam-mock">
+                  <div class="avatar-circle">${s.initials}</div>
+                  <span>${s.status === 'err' ? 'Uzildi' : 'Kamera'}</span>
+                </div>
+              </div>
+              <div class="tile-meta">
+                <span class="tile-name">${s.name}</span>
+                <span class="badge ${badgeCls}">${s.label}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
+      } else {
+        mainContent = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>O'quvchi</th><th>Qurilma</th><th>Internet</th><th>Holat</th><th>Ogohlantirish</th></tr>
+              </thead>
+              <tbody>
+                ${filtered.map(s => {
+                  const badgeCls = s.status === 'ok' ? 'badge-ok' : (s.status === 'warn' ? 'badge-warn' : 'badge-err');
+                  return `<tr onclick="selectStudent(${s.id})">
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.device}</td>
+                    <td>${s.net}</td>
+                    <td><span class="badge ${badgeCls}">${s.label}</span></td>
+                    <td class="tabular">${s.alerts}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      let inspectorHtml = '';
+      if (state.panelTab === 'detail' && selected) {
+        const badgeCls = selected.status === 'ok' ? 'badge-ok' : (selected.status === 'warn' ? 'badge-warn' : 'badge-err');
+        inspectorHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>${selected.name}</h3>
+            <span class="badge ${badgeCls}">${selected.label}</span>
+          </div>
+          <div class="tile-media" style="height:150px;border:1px solid var(--chegara);border-radius:var(--radius-sm);">
+            <div class="screen-mock">
+              <strong style="color:var(--matn);">Ekran tasviri</strong>
+              <span>${selected.screenText}</span>
+              <div class="mock-line"></div>
+              <div class="mock-line"></div>
+              <div class="mock-line short"></div>
+            </div>
+            <div class="cam-mock">
+              <div class="avatar-circle">${selected.initials}</div>
+              <span>${selected.device}</span>
+            </div>
+          </div>
+          <div class="check-list" style="margin-bottom:0;">
+            <div class="check-item"><span class="muted">Internet holati</span><strong>${selected.net}</strong></div>
+            <div class="check-item"><span class="muted">Qoidabuzarliklar</span><strong class="tabular">${selected.alerts} ta</strong></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+            <button class="btn btn-secondary btn-sm" onclick="showToast('${selected.name}ga ogohlantirish yuborildi')">Ogohlantirish yuborish</button>
+            <button class="btn btn-danger btn-sm" onclick="kickStudent(${selected.id})">Xonadan chiqarish</button>
+          </div>
+        `;
+      } else if (state.panelTab === 'waiting') {
+        inspectorHtml = state.waitingList.length === 0
+          ? `<p class="muted small" style="text-align:center;padding:24px 0;">Kutish ro'yxati bo'sh</p>`
+          : state.waitingList.map(w => `
+            <div class="wait-row">
+              <div>
+                <strong style="font-size:13px;">${w.name}</strong>
+                <div class="muted small">${w.device}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm" style="flex:1;" onclick="acceptWait(${w.id})">Qabul qilish</button>
+                <button class="btn btn-secondary btn-sm" onclick="rejectWait(${w.id})">Rad etish</button>
+              </div>
+            </div>
+          `).join('');
+      } else {
+        inspectorHtml = state.logs.map(l => {
+          const dotCls = l.level === 'ok' ? 'dot-ok' : (l.level === 'warn' ? 'dot-warn' : 'dot-err');
+          return `
+            <div class="log-row" onclick="selectStudent(${l.studentId}); setPanelTab('detail');">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="dot ${dotCls}"></span>
+                <span class="muted small tabular">${l.time}</span>
+              </div>
+              <span style="font-size:13px;">${l.text}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      return `
+        <div class="topbar">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="go('rooms')">← Xonalar</button>
+            <strong style="font-family:var(--shrift-sarlavha);">Matematika — 9-A guruh</strong>
+            <span class="badge badge-neutral tabular">00:42:18</span>
+            <span class="badge badge-ok tabular">${activeCount}/${state.students.length} faol</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="copyText('https://kuzatuv.uz/xona/math-9a')">Havola</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleRecording()">${state.recording ? '● Yozuvni to\'xtatish' : '○ Yozuvni boshlash'}</button>
+            <button class="btn btn-danger btn-sm" onclick="closeRoom()">Xonani yopish</button>
+          </div>
+        </div>
+        <div class="monitor-layout">
+          <div class="monitor-main">
+            ${state.uiState === 'error' ? renderErrorState('Aloqa uzilishi aniqlandi', 'Video bo\'lagi lokal xotiraga saqlanmoqda. Qayta ulanilmoqda...') : ''}
+            <div class="filters-row">
+              <div class="filter-pills">
+                <button class="pill ${state.panelFilter === 'all' ? 'active' : ''}" onclick="setPanelFilter('all')">Barchasi (${counts.all})</button>
+                <button class="pill ${state.panelFilter === 'warn' ? 'active' : ''}" onclick="setPanelFilter('warn')">Ogohlantirish bor (${counts.warn})</button>
+                <button class="pill ${state.panelFilter === 'err' ? 'active' : ''}" onclick="setPanelFilter('err')">Uzilganlar (${counts.err})</button>
+              </div>
+              <div class="filter-pills">
+                <button class="pill ${state.panelView === 'grid' ? 'active' : ''}" onclick="setPanelView('grid')">Panjara</button>
+                <button class="pill ${state.panelView === 'table' ? 'active' : ''}" onclick="setPanelView('table')">Ro'yxat</button>
+              </div>
+            </div>
+            ${mainContent}
+          </div>
+          <aside class="inspector">
+            <div class="tabs">
+              <button class="tab-btn ${state.panelTab === 'detail' ? 'active' : ''}" onclick="setPanelTab('detail')">Tanlangan</button>
+              <button class="tab-btn ${state.panelTab === 'waiting' ? 'active' : ''}" onclick="setPanelTab('waiting')">Kutish (${state.waitingList.length})</button>
+              <button class="tab-btn ${state.panelTab === 'logs' ? 'active' : ''}" onclick="setPanelTab('logs')">Jurnal (${state.logs.length})</button>
+            </div>
+            <div class="inspector-body">${inspectorHtml}</div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderArchive() {
+      const q = state.archiveQuery.trim().toLowerCase();
+      const items = state.archives.filter(a => !q || a.name.toLowerCase().includes(q) || a.date.includes(q));
+      let content = '';
+
+      if (state.uiState === 'loading') {
+        content = renderSkeletonCards(2);
+      } else if (state.uiState === 'empty' || items.length === 0) {
+        content = `
+          <div class="empty-state">
+            <h2>Saqlangan yozuvlar topilmadi</h2>
+            <p class="muted">Yakunlangan dars va imtihon videolari shu yerda saqlanadi.</p>
+          </div>
+        `;
+      } else {
+        content = items.map(a => `
+          <div class="card" style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <h3>${a.name}</h3>
+                <div class="muted small tabular" style="margin-top:4px;">${a.date} · Davomiyligi: ${a.duration} · ${a.alerts} ta ogohlantirish · ${a.expires}</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-secondary btn-sm" onclick="toggleArchiveLog(${a.id})">${state.archiveOpenLogId === a.id ? 'Jurnalni yopish' : 'Jurnalni ko\'rish'}</button>
+                <button class="btn btn-primary btn-sm" onclick="showToast('Video yuklab olinmoqda: ${a.name}.webm')">Videoni yuklab olish</button>
+              </div>
+            </div>
+            ${state.archiveOpenLogId === a.id ? `
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--chegara);display:flex;flex-direction:column;gap:6px;">
+                ${a.events.map(e => `<div class="small muted tabular">• ${e}</div>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      }
+
+      return `
+        ${renderTopNav('archive')}
+        <div class="page-body">
+          ${state.justClosedRoom ? `
+            <div class="banner banner-ok">
+              <span><strong>Dars yakunlandi.</strong> Video yozuv va hodisalar jurnali arxivga saqlandi.</span>
+              <button class="btn btn-secondary btn-sm" onclick="dismissBanner()">Yopish</button>
+            </div>
+          ` : ''}
+          ${state.uiState === 'error' ? renderErrorState('Arxivni yuklashda xato', 'Video omboriga ulanib bo\'lmadi.') : ''}
+          <div class="page-header">
+            <div>
+              <h1>Yozuvlar arxivi</h1>
+              <p class="muted small">Sana yoki xona nomi bo'yicha qidiring va yuklab oling</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input class="input" style="width:240px;" placeholder="Xona nomi yoki sana..." value="${state.archiveQuery}" oninput="setArchiveQuery(this.value)" />
+              <button class="btn btn-secondary" onclick="go('rooms')">Xonalarga qaytish</button>
+            </div>
+          </div>
+          ${content}
+        </div>
+      `;
+    }
+
+    function render() {
+      frame.classList.toggle('mobile', state.viewport === 'mobile');
+      if (state.screen === 'rooms') frame.innerHTML = renderRooms();
+      else if (state.screen === 'create') frame.innerHTML = renderCreate();
+      else if (state.screen === 'join') frame.innerHTML = renderJoin();
+      else if (state.screen === 'lesson') frame.innerHTML = renderLesson();
+      else if (state.screen === 'panel') frame.innerHTML = renderPanel();
+      else if (state.screen === 'archive') frame.innerHTML = renderArchive();
+    }
+
+    // Amallar
+    window.go = go;
+    window.copyText = (t) => {
+      if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+      showToast('Havola nusxalandi');
+    };
+    window.openCreate = () => { state.createdRoom = null; go('create'); };
+    window.setRoomType = (t) => { state.newRoomType = t; render(); };
+    window.submitCreateRoom = () => {
+      const el = document.getElementById('room-name');
+      const name = (el && el.value.trim()) || 'Yangi xona';
+      state.createdRoom = { name, type: state.newRoomType, link: 'https://kuzatuv.uz/xona/yangi-9b' };
+      render();
+    };
+    window.toggleConsent = (v) => { state.studentConsent = v; render(); };
+    window.joinWaiting = () => { state.studentWaiting = true; render(); };
+    window.cancelWait = () => { state.studentWaiting = false; render(); };
+    window.enterLesson = () => { state.studentWaiting = false; go('lesson'); };
+    window.leaveLesson = () => { state.studentConsent = false; showToast('Darsdan chiqdingiz'); go('join'); };
+    window.setPanelFilter = (f) => { state.panelFilter = f; render(); };
+    window.setPanelView = (v) => { state.panelView = v; render(); };
+    window.setPanelTab = (t) => { state.panelTab = t; render(); };
+    window.selectStudent = (id) => { state.selectedStudentId = id; render(); };
+    window.toggleRecording = () => {
+      state.recording = !state.recording;
+      showToast(state.recording ? 'Video yozuv boshlandi' : 'Video yozuv to\'xtatildi');
+      render();
+    };
+    window.acceptWait = (id) => {
+      const w = state.waitingList.find(x => x.id === id);
+      if (!w) return;
+      state.waitingList = state.waitingList.filter(x => x.id !== id);
+      state.students.push({
+        id: Date.now(), name: w.name, initials: w.name.split(' ').map(p => p[0]).join('').slice(0, 2),
+        status: 'ok', label: 'Faol', net: 'Yaxshi', device: w.device.split(' ')[0], screenText: 'Yangi ulandi', alerts: 0
+      });
+      showToast(w.name + ' xonaga qabul qilindi');
+      render();
+    };
+    window.rejectWait = (id) => {
+      state.waitingList = state.waitingList.filter(x => x.id !== id);
+      showToast('So\'rov rad etildi');
+      render();
+    };
+    window.kickStudent = (id) => {
+      state.students = state.students.filter(s => s.id !== id);
+      state.selectedStudentId = state.students[0] ? state.students[0].id : null;
+      showToast('O\'quvchi xonadan chiqarildi');
+      render();
+    };
+    window.closeRoom = () => { state.justClosedRoom = true; go('archive'); };
+    window.dismissBanner = () => { state.justClosedRoom = false; render(); };
+    window.setArchiveQuery = (q) => { state.archiveQuery = q; render(); };
+    window.toggleArchiveLog = (id) => { state.archiveOpenLogId = state.archiveOpenLogId === id ? null : id; render(); };
+    window.setUiState = (s) => {
+      state.uiState = s;
+      document.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('active', b.dataset.state === s));
+      render();
+    };
+
+    // Prototip tugmalari
+    document.querySelectorAll('#screen-nav .proto-btn').forEach(btn => {
+      btn.addEventListener('click', () => go(btn.dataset.screen));
+    });
+    document.getElementById('vp-desktop').addEventListener('click', () => {
+      state.viewport = 'desktop';
+      document.getElementById('vp-desktop').classList.add('active');
+      document.getElementById('vp-mobile').classList.remove('active');
+      render();
+    });
+    document.getElementById('vp-mobile').addEventListener('click', () => {
+      state.viewport = 'mobile';
+      document.getElementById('vp-mobile').classList.add('active');
+      document.getElementById('vp-desktop').classList.remove('active');
+      render();
+    });
+    document.querySelectorAll('[data-state]').forEach(btn => {
+      btn.addEventListener('click', () => window.setUiState(btn.dataset.state));
+    });
+
+    render();
+  </script>
+</body>
+</html>

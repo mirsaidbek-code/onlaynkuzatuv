@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onlayn Kuzatuv — progress</title>
+<style>
+  :root{--ink:#17223B;--paper:#F7F5EF;--soft:#5A6478;--line:#E2DCCF;--card:#fff;--accent:#C85A17;--ok:#1F7A4D;--okbg:#E4F2EA}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:48px 24px 64px}
+  .eyebrow{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  h1{font-size:34px;line-height:1.15;margin:0}
+  .holat{color:var(--soft);margin:8px 0 0;font-size:18px}
+  .hero{display:flex;gap:32px;align-items:center;margin:32px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .ring{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 68.4deg,var(--line) 0)}
+  .ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:30px;font-weight:800}
+  .hero-son{font-size:20px;margin:0}
+  .hero-son b{font-size:28px}
+  .hero p.kichik{color:var(--soft);margin:6px 0 0}
+  h2{font-size:20px;margin:0 0 12px}
+  .grid{display:grid;gap:16px}
+  .sprint{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .sprint.joriy{border:2px solid var(--accent)}
+  .sprint summary{list-style:none;cursor:pointer}
+  .sprint summary::-webkit-details-marker{display:none}
+  .sp-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .sp-nom{font-weight:700;font-size:18px}
+  .sp-maqsad{color:var(--soft);margin:6px 0 0}
+  .sp-son{color:var(--soft);margin:6px 0 0;font-size:14px}
+  .bar{height:10px;background:var(--line);border-radius:99px;margin-top:14px;overflow:hidden}
+  .fill{height:100%;background:var(--accent);border-radius:99px}
+  .tugadi .fill{background:var(--ok)}
+  .pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+  .pill.tugadi{background:var(--okbg);color:var(--ok)}
+  .pill.joriy{background:var(--accent);color:#fff}
+  .tasks{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--line)}
+  .tasks li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .tasks li.ok span:last-child{color:var(--soft);text-decoration:line-through}
+  .box{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:14px;color:#fff}
+  .tasks li.ok .box{background:var(--ok);border-color:var(--ok)}
+  .bosh{color:var(--soft)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:16px}
+  .panel p{margin:0}
+  .log{list-style:none;padding:0;margin:0}
+  .log li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}
+  .log li:last-child{border-bottom:none}
+  .log-s{flex:none;font-weight:700;color:var(--accent)}
+  code{background:#F1EDE4;padding:1px 6px;border-radius:5px;font-size:.92em}
+  footer{color:var(--soft);font-size:13px;margin-top:40px}
+  @media (max-width:600px){.hero{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Loyiha progressi</p>
+  <h1>Onlayn Kuzatuv</h1>
+  <p class="holat">Hozir: SPRINT 2 — xotira</p>
+
+  <div class="hero">
+    <div class="ring" role="img" aria-label="19 foiz bajarildi"><div>19%</div></div>
+    <div>
+      <p class="hero-son"><b>6</b> / 31 task bajarildi</p>
+      <p class="kichik">1 / 6 sprint yakunlangan</p>
+    </div>
+  </div>
+
+  <h2>Sprintlar</h2>
+  <div class="grid">
+      <details class="sprint tugadi">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 1 — kesim</span>
+            <span class="pill tugadi">Tugadi</span>
+          </div>
+          <p class="sp-maqsad">Motor amalni boshidan oxirigacha bitta vertikal kesimda ishlatib ko'rish — o'qituvchi xona ochadi, o'quvchi havola bilan kirib kamera va ekranini ulashadi, o'qituvchi bitta panelda ko'radi.</p>
+          <div class="bar"><div class="fill" style="width:100%"></div></div>
+          <p class="sp-son">6 / 6 task · 100%</p>
+        </summary>
+        <ul class="tasks"><li class="ok"><span class="box">✓</span><span>Next.js (TypeScript, App Router) + Tailwind CSS + shadcn/ui skeletini sozlash, Supabase va LiveKit Cloud muhit o'zgaruvchilarini ulash</span></li><li class="ok"><span class="box">✓</span><span><code>xonalar</code> jadvalini minimal maydonlar bilan yaratish va 4 ta sinov xonasi (seed) bilan xonalar ro'yxati sahifasini chiqarish</span></li><li class="ok"><span class="box">✓</span><span>Xona yaratish formasi va API yo'li (<code>POST /api/xonalar</code>) — xona nomi va turi (dars/imtihon) bilan noyob havola yaratadi</span></li><li class="ok"><span class="box">✓</span><span>LiveKit token berish API yo'li (<code>POST /api/livekit/token</code>) — o'qituvchi va o'quvchi uchun xona tokeni qaytaradi</span></li><li class="ok"><span class="box">✓</span><span>O'quvchi kirish sahifasi (<code>/xona/[kod]</code>) — ism yozib kirish, kamera va ekran ulashish, faqat o'qituvchini ko'rish</span></li><li class="ok"><span class="box">✓</span><span>O'qituvchi kuzatuv paneli (<code>/panel/[kod]</code>) — kirgan o'quvchilarning kamerasi va ekranini bitta panjarada real vaqtda ko'rish</span></li></ul>
+      </details>
+      <details class="sprint joriy" open>
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 2 — xotira</span>
+            <span class="pill joriy">Hozirgi</span>
+          </div>
+          <p class="sp-maqsad">To'liq ma'lumot modelini yaratish, dars jarayonini video yozib Cloudflare R2'ga saqlash va oldingi darslar ro'yxatini filtrlab ko'rish.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 5 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span>Supabase'da qolgan jadvallarni (<code>oqituvchilar</code>, <code>ishtirokchilar</code>, <code>hodisalar</code>, <code>yozuvlar</code>) migratsiya bilan qo'shish va <code>xonalar</code> bilan bog'lash (S1 yozuvlari omon qolsin)</span></li><li class=""><span class="box"></span><span>O'qituvchi panelida brauzer <code>MediaRecorder</code> API orqali dars panjarasini bitta video qilib yozishni boshlash va to'xtatish tugmasini qo'shish</span></li><li class=""><span class="box"></span><span>Cloudflare R2'ga video yuklash va yuklab olish uchun imzolangan havola (presigned URL) API yo'llari (<code>POST /api/yozuvlar/upload-url</code>, <code>GET /api/yozuvlar/[id]/download</code>)</span></li><li class=""><span class="box"></span><span>Dars tugagach yozilgan videoni R2'ga yuklash va <code>yozuvlar</code> jadvaliga 30 kunlik amal qilish muddati bilan saqlash</span></li><li class=""><span class="box"></span><span>Yakunlangan darslar va videolar ro'yxati sahifasi — sana va xona nomi bo'yicha qidiruv, filtr hamda videoni yuklab olish tugmasi</span></li></ul>
+      </details>
+      <details class="sprint kutmoqda">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 3 — auth</span>
+            <span class="pill kutmoqda">Kutmoqda</span>
+          </div>
+          <p class="sp-maqsad">O'qituvchi email/telefon bilan tizimga kirsin, o'quvchi esa rozilik va ismi bilan kirsin, har o'qituvchi faqat o'z xonalari va videolarini ko'rsin.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 5 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span>Supabase Auth orqali o'qituvchi kirish sahifasini (<code>/kirish</code>) va sessiya saqlanishini sozlash (ochiq ro'yxatdan o'tish yopiq — o'qituvchini admin qo'shadi)</span></li><li class=""><span class="box"></span><span>Supabase RLS (Row Level Security) qoidalarini yoqish — o'qituvchi faqat o'zi yaratgan xonalar, hodisalar jurnali va video yozuvlarni ko'ra olsin</span></li><li class=""><span class="box"></span><span>Himoyalangan sahifalar va API yo'llarini (xona yaratish, o'qituvchi paneli, video yuklab olish) auth middleware bilan yopish</span></li><li class=""><span class="box"></span><span>O'quvchi kirish oynasiga &quot;Kamera, ekran kuzatiladi va video yoziladi&quot; rozilik katakchasini majburiy qilish va rozilik vaqtini <code>ishtirokchilar</code> jadvaliga yozish</span></li><li class=""><span class="box"></span><span>LiveKit token API'sida rol tekshiruvini qo'shish — o'quvchi tokeni faqat o'qituvchi oqimini ko'ra olsin, boshqa o'quvchilarning oqimini ololmasin</span></li></ul>
+      </details>
+      <details class="sprint kutmoqda">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 4 — chuqurlik</span>
+            <span class="pill kutmoqda">Kutmoqda</span>
+          </div>
+          <p class="sp-maqsad">Kutish ro'yxati, qoidabuzarlik ogohlantirishlari, hodisalar jurnali, sust internetga moslashuv va noutbuk/telefon holatlarini haqiqiy dars sharoitida chidamli qilish.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 6 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span>Kutish ro'yxati oqimi — o'quvchi <code>kutishda</code> holatida turadi, o'qituvchi &quot;Qabul qilish&quot;, &quot;Rad etish&quot; yoki dars davomida &quot;Chiqarish&quot; tugmasi bilan boshqaradi</span></li><li class=""><span class="box"></span><span>Xona holatlar zanjirini (<code>yaratildi</code> -&gt; <code>kutilmoqda</code> -&gt; <code>faol</code> -&gt; <code>yakunlandi</code> -&gt; <code>yozuv_tayyor</code>) to'liq qo'llash va yopilgan xonaga qayta kirishni bloklash</span></li><li class=""><span class="box"></span><span>Qoidabuzarlik detektori — o'quvchi kamera/ekranni o'chirsa yoki boshqa tab/oynaga o'tsa (<code>visibilitychange</code> / track muted) real vaqtda o'qituvchi panelida qizil belgi + ogohlantirish chiqishi va <code>hodisalar</code> jadvaliga yozilishi</span></li><li class=""><span class="box"></span><span>O'qituvchi panelida dars hodisalari jurnali yon paneli va o'quvchi ekranini kattalashtirib (spotlight) ko'rish imkoni</span></li><li class=""><span class="box"></span><span>LiveKit simulcast / adaptive bitrate sozlamasi (5-15 o'quvchi panjarasida past sifat, kattalashtirilganda yuqori sifat) va internet uzilib qayta ulanganda xonaga avtomatik qaytish</span></li><li class=""><span class="box"></span><span>Telefon va noutbuk brauzerlari uchun moslashuvchan interfeys — telefonda ekran ulashish cheklangan brauzerda aniq tushuntirish ko'rsatib kamera bilan ishlashni davom ettirish</span></li></ul>
+      </details>
+      <details class="sprint kutmoqda">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 5 — admin</span>
+            <span class="pill kutmoqda">Kutmoqda</span>
+          </div>
+          <p class="sp-maqsad">Tizim egasi (texnik admin) o'qituvchi akkauntlarini kod yozmasdan qo'sha, bloklaya va umumiy sessiyalar holatini ko'ra olsin.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 4 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span>Faqat texnik admin rolidagi foydalanuvchi kira oladigan <code>/admin</code> boshqaruv paneli va ruxsat tekshiruvi</span></li><li class=""><span class="box"></span><span>Yangi o'qituvchi qo'shish formasi (ism, email/telefon, boshlang'ich parol) — Supabase Auth va <code>oqituvchilar</code> jadvaliga bir vaqtda yaratadi</span></li><li class=""><span class="box"></span><span>O'qituvchilar ro'yxati — qidiruv, faol/bloklangan holatni o'zgartirish va parolni tiklash imkoni</span></li><li class=""><span class="box"></span><span>Oddiy statistika paneli — haftalik o'tkazilgan dars/imtihon sessiyalari soni, faol o'qituvchilar va R2'dagi saqlangan videolar soni</span></li></ul>
+      </details>
+      <details class="sprint kutmoqda">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 6 — ishga-tushirish</span>
+            <span class="pill kutmoqda">Kutmoqda</span>
+          </div>
+          <p class="sp-maqsad">Platformani Vercel'da HTTPS bilan ishga tushirish, 30 kunlik video tozalash va xatolar monitoringini sozlash hamda birinchi o'quv markazi bilan real sinov o'tkazish.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 5 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span>Loyihani Vercel'ga deploy qilish, barcha ishlab chiqarish (production) muhit o'zgaruvchilari va HTTPS domenini sozlash</span></li><li class=""><span class="box"></span><span>30 kundan oshgan video yozuvlarni Cloudflare R2'dan o'chirib, bazada <code>muddati_otdi</code> holatiga o'tkazadigan kundalik avtomatik vazifa (Vercel Cron)</span></li><li class=""><span class="box"></span><span>Xatolar monitoringi va asosiy diagnostika (LiveKit ulanish xatolari, video yuklash xatolari) hamda Supabase baza zaxira nusxasi sozlamasini tekshirish</span></li><li class=""><span class="box"></span><span>5-15 nafar ishtirokchi (noutbuk va telefon aralash) bilan real sharoitda sinov darsi o'tkazish — sust internet, video yozuv va LiveKit/R2 bepul limitlarini tekshirish</span></li><li class=""><span class="box"></span><span>Birinchi o'quv markazi o'qituvchilarini <code>/admin</code> orqali qo'shib, qisqa foydalanish yo'riqnomasini tayyorlash</span></li></ul>
+      </details></div>
+  
+  <section class="panel"><h2>Oxirgi hisobotlar</h2><ul class="log"><li><span class="log-s">S1</span>2026-12-26: S1 barcha 6 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/001_xonalar.sql, src/app/api/xonalar/route.ts, src/app/api/livekit/token/route.ts, src/components/oquvchi-xona.tsx, src/components/kuzatuv-paneli.tsx)</li></ul></section>
+
+  <footer>Bu sahifa sprints/ fayllaridan avtomatik yasaladi — qo'lda tahrirlamang. projectbuilder plugin</footer>
+</main>
+</body>
+</html>

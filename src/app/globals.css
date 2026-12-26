@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-fon: #F8F9FA;
+  --color-sirt: #FFFFFF;
+  --color-matn: #111827;
+  --color-matn-ikkinchi: #4B5563;
+  --color-asosiy: #1E3A5F;
+  --color-asosiy-hover: #172E4C;
+  --color-urgu: #B45309;
+  --color-urgu-fon: #FFFBEB;
+  --color-muvaffaqiyat: #15803D;
+  --color-muvaffaqiyat-fon: #F0FDF4;
+  --color-xato: #B91C1C;
+  --color-xato-fon: #FEF2F2;
+  --color-chegara: #E5E7EB;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #F8F9FA;
+  color: #111827;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

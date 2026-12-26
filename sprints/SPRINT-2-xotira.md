@@ -1,0 +1,30 @@
+# SPRINT 2 — xotira
+
+**Maqsad:** To'liq ma'lumot modelini yaratish, dars jarayonini video yozib Cloudflare R2'ga saqlash va oldingi darslar ro'yxatini filtrlab ko'rish.
+
+**Savol:** Eslab qoladimi?
+
+## Tasklar
+
+- [ ] Supabase'da qolgan jadvallarni (`oqituvchilar`, `ishtirokchilar`, `hodisalar`, `yozuvlar`) migratsiya bilan qo'shish va `xonalar` bilan bog'lash (S1 yozuvlari omon qolsin)
+- [ ] O'qituvchi panelida brauzer `MediaRecorder` API orqali dars panjarasini bitta video qilib yozishni boshlash va to'xtatish tugmasini qo'shish
+- [ ] Cloudflare R2'ga video yuklash va yuklab olish uchun imzolangan havola (presigned URL) API yo'llari (`POST /api/yozuvlar/upload-url`, `GET /api/yozuvlar/[id]/download`)
+- [ ] Dars tugagach yozilgan videoni R2'ga yuklash va `yozuvlar` jadvaliga 30 kunlik amal qilish muddati bilan saqlash
+- [ ] Yakunlangan darslar va videolar ro'yxati sahifasi — sana va xona nomi bo'yicha qidiruv, filtr hamda videoni yuklab olish tugmasi
+
+## Qabul mezoni
+
+- O'qituvchi dars paytida "Yozuvni boshlash" tugmasini bosib, dars tugagach to'xtatganda video Cloudflare R2'ga yuklanadi va sahifa yangilanganda ham ro'yxatda turadi
+- Darslar tarixida xona nomi yoki sana bo'yicha qidirish ishlaydi va saqlangan videoni kompyuterga yuklab olish mumkin
+
+## Hisobot
+
+<!-- reporter to'ldiradi -->
+
+## Handoff
+
+<!-- reporter to'ldiradi -->
+
+---
+
+*Onlayn Kuzatuv · projectbuilder plugin bilan yaratilgan*
