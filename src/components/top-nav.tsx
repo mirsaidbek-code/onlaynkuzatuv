@@ -3,14 +3,14 @@ import { Plus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface TopNavProps {
-  faol?: "xonalar" | "yangi-xona";
+  faol?: "xonalar" | "arxiv" | "yangi-xona";
 }
 
 export function TopNav({ faol = "xonalar" }: TopNavProps) {
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-[#E5E7EB] bg-white">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Link
             href="/"
             className="flex items-center gap-2 font-heading text-[16px] font-semibold text-[#111827]"
@@ -21,7 +21,7 @@ export function TopNav({ faol = "xonalar" }: TopNavProps) {
             <span>Onlayn Kuzatuv</span>
           </Link>
 
-          <nav className="hidden items-center gap-1 sm:flex">
+          <nav className="flex items-center gap-1">
             <Link
               href="/"
               className={`rounded-[6px] px-3 py-1.5 text-[14px] font-medium transition-colors ${
@@ -32,12 +32,16 @@ export function TopNav({ faol = "xonalar" }: TopNavProps) {
             >
               Xonalar
             </Link>
-            <span
-              title="Arxiv SPRINT 2da qo'shiladi"
-              className="cursor-not-allowed rounded-[6px] px-3 py-1.5 text-[14px] font-medium text-[#9CA3AF]"
+            <Link
+              href="/arxiv"
+              className={`rounded-[6px] px-3 py-1.5 text-[14px] font-medium transition-colors ${
+                faol === "arxiv"
+                  ? "bg-[#1E3A5F]/10 text-[#1E3A5F]"
+                  : "text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111827]"
+              }`}
             >
               Arxiv
-            </span>
+            </Link>
           </nav>
         </div>
 

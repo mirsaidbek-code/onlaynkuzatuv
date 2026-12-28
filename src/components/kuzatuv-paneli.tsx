@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AudioTrack,
   isTrackReference,
@@ -14,11 +15,15 @@ import {
 } from "@livekit/components-react";
 import { Track, VideoPresets, type Participant } from "livekit-client";
 import {
+  AlertCircle,
   ArrowLeft,
   Camera,
   CameraOff,
   Check,
+  CheckCircle2,
+  Circle,
   Copy,
+  Download,
   Loader2,
   Maximize2,
   Mic,
@@ -27,6 +32,7 @@ import {
   Monitor,
   MonitorOff,
   RefreshCw,
+  Square,
   Users,
   Volume2,
   VolumeX,
@@ -34,6 +40,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useDarsYozuv } from "@/hooks/use-dars-yozuv";
 import type { LiveKitMetadata, Xona } from "@/lib/types";
 
 interface KuzatuvPaneliProps {
@@ -173,6 +180,7 @@ function OquvchiKartochka({
 }
 
 function PanelIchki({ xona }: { xona: Xona }) {
+  const router = useRouter();
   const {
     localParticipant,
     isCameraEnabled,
@@ -180,6 +188,7 @@ function PanelIchki({ xona }: { xona: Xona }) {
     isScreenShareEnabled,
   } = useLocalParticipant();
   const participants = useParticipants();
+  const yozuv = useDarsYozuv(xona.kod);
 
   const barchaVideo = useTracks(
     [
@@ -350,11 +359,132 @@ function PanelIchki({ xona }: { xona: Xona }) {
               <VolumeX className="h-4 w-4 text-[#9CA3AF]" />
             )}
           </Button>
+
+          {/* Video yozuv tugmasi (MediaRecorder -> Cloudflare R2) */}
+          {yozuv.holat === "yozmoqda" ? (
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={yozuv.yozuvniToxtatish}
+            >
+              <Square className="h-3.5 w-3.5 fill-current" />
+              <span className="tabular-nums">
+                To&apos;xtatish · {taymerFormatla(yozuv.yozuvSoniya)}
+              </span>
+            </Button>
+          ) : yozuv.holat === "yuklanmoqda" ? (
+            <Button variant="secondary" size="sm" disabled>
+              <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F]" />
+              Yuklanmoqda...
+            </Button>
+          ) : (
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => void yozuv.yozuvniBoshlash()}
+            >
+              <Circle className="h-3.5 w-3.5 fill-[#EF4444] text-[#EF4444]" />
+              Yozuvni boshlash
+            </Button>
+          )}
+
+          <Button
+            variant="destructive"
+            size="sm"
+            disabled={yozuv.holat === "yuklanmoqda"}
+            onClick={() => {
+              if (yozuv.holat === "yozmoqda") {
+                yozuv.yozuvniToxtatish();
+                return;
+              }
+              const query = yozuv.saqlanganYozuv
+                ? `?saqlandi=1&xona=${encodeURIComponent(xona.kod)}`
+                : "";
+              router.push(`/arxiv${query}`);
+            }}
+          >
+            Xonani yopish
+          </Button>
         </div>
       </header>
 
       {/* Asosiy kuzatuv panjarasi */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 sm:p-6">
+        {/* Video yozuv holat bannerlari (DESIGN.md) */}
+        {yozuv.holat === "yozmoqda" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-[13px] text-[#B91C1C]">
+            <div className="flex items-center gap-2 font-medium">
+              <Circle className="h-2.5 w-2.5 fill-[#B91C1C] text-[#B91C1C]" />
+              <span>
+                Dars panjarasi yozib olinmoqda ({taymerFormatla(yozuv.yozuvSoniya)}).
+                Yozuv to&apos;xtatilgach Cloudflare R2 arxiviga saqlanadi.
+              </span>
+            </div>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={yozuv.yozuvniToxtatish}
+            >
+              Yozuvni to&apos;xtatish
+            </Button>
+          </div>
+        )}
+
+        {yozuv.holat === "yuklanmoqda" && (
+          <div className="flex items-center gap-2.5 rounded-[8px] border border-[#E5E7EB] bg-white px-4 py-3 text-[13px] text-[#111827]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F]" />
+            <span>
+              Video yozuv Cloudflare R2 omboriga yuklanmoqda. Sahifani yopmang...
+            </span>
+          </div>
+        )}
+
+        {yozuv.holat === "saqlandi" && yozuv.saqlanganYozuv && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 text-[13px] text-[#15803D]">
+            <div className="flex items-center gap-2 font-medium">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>
+                Video yozuv saqlandi ({yozuv.saqlanganYozuv.fayl_nomi}) — 30 kun
+                arxivda turadi.
+              </span>
+            </div>
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/arxiv?saqlandi=1">Arxivda ko&apos;rish</Link>
+            </Button>
+          </div>
+        )}
+
+        {yozuv.holat === "xato" && yozuv.xato && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{yozuv.xato}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {yozuv.qaytaYuklashMumkin && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void yozuv.qaytaYuklash()}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Qayta yuklash
+                </Button>
+              )}
+              {yozuv.zaxiraFaylUrl && (
+                <Button asChild variant="secondary" size="sm">
+                  <a
+                    href={yozuv.zaxiraFaylUrl}
+                    download={`${xona.kod}-dars-yozuvi.webm`}
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Kompyuterga saqlash
+                  </a>
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
         {oquvchilar.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-20 text-center">

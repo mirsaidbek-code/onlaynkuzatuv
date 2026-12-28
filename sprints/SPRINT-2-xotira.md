@@ -6,11 +6,11 @@
 
 ## Tasklar
 
-- [ ] Supabase'da qolgan jadvallarni (`oqituvchilar`, `ishtirokchilar`, `hodisalar`, `yozuvlar`) migratsiya bilan qo'shish va `xonalar` bilan bog'lash (S1 yozuvlari omon qolsin)
-- [ ] O'qituvchi panelida brauzer `MediaRecorder` API orqali dars panjarasini bitta video qilib yozishni boshlash va to'xtatish tugmasini qo'shish
-- [ ] Cloudflare R2'ga video yuklash va yuklab olish uchun imzolangan havola (presigned URL) API yo'llari (`POST /api/yozuvlar/upload-url`, `GET /api/yozuvlar/[id]/download`)
-- [ ] Dars tugagach yozilgan videoni R2'ga yuklash va `yozuvlar` jadvaliga 30 kunlik amal qilish muddati bilan saqlash
-- [ ] Yakunlangan darslar va videolar ro'yxati sahifasi — sana va xona nomi bo'yicha qidiruv, filtr hamda videoni yuklab olish tugmasi
+- [x] Supabase'da qolgan jadvallarni (`oqituvchilar`, `ishtirokchilar`, `hodisalar`, `yozuvlar`) migratsiya bilan qo'shish va `xonalar` bilan bog'lash (S1 yozuvlari omon qolsin)
+- [x] O'qituvchi panelida brauzer `MediaRecorder` API orqali dars panjarasini bitta video qilib yozishni boshlash va to'xtatish tugmasini qo'shish
+- [x] Cloudflare R2'ga video yuklash va yuklab olish uchun imzolangan havola (presigned URL) API yo'llari (`POST /api/yozuvlar/upload-url`, `GET /api/yozuvlar/[id]/download`)
+- [x] Dars tugagach yozilgan videoni R2'ga yuklash va `yozuvlar` jadvaliga 30 kunlik amal qilish muddati bilan saqlash
+- [x] Yakunlangan darslar va videolar ro'yxati sahifasi — sana va xona nomi bo'yicha qidiruv, filtr hamda videoni yuklab olish tugmasi
 
 ## Qabul mezoni
 
@@ -19,11 +19,12 @@
 
 ## Hisobot
 
-<!-- reporter to'ldiradi -->
+- 2026-12-28: S2 barcha 5 ta task bajarildi va `npm run build` xatosiz o'tdi (supabase/migrations/002_toliq_model.sql, src/lib/r2.ts, src/hooks/use-dars-yozuv.ts, src/app/api/yozuvlar/, src/app/arxiv/page.tsx)
 
 ## Handoff
 
-<!-- reporter to'ldiradi -->
+Keyingi: `.env.local` ga Cloudflare R2 kalitlarini qo'shib, Supabase'da `002_toliq_model.sql` migratsiyasini ishga tushirish va yozuv/arxivni jonli tekshirish.
+Keyin: SPRINT 3 (auth) — `/kirish` sahifasi, Supabase RLS, auth middleware va o'quvchi rozilik katakchasi.
 
 ---
 
