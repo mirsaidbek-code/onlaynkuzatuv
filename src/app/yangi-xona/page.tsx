@@ -13,7 +13,11 @@ export default async function YangiXonaSahifa() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA]">
-      <TopNav faol="yangi-xona" oqituvchiIsm={sessiya.oqituvchi.ism} />
+      <TopNav
+        faol="yangi-xona"
+        oqituvchiIsm={sessiya.oqituvchi.ism}
+        oqituvchiRoli={sessiya.oqituvchi.rol}
+      />
       <YangiXonaForma />
     </div>
   );

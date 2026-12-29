@@ -150,6 +150,13 @@ export function KirishForma({ keyingiManzil, sinovRejimi }: KirishFormaProps) {
             </div>
             <div className="mt-1 space-y-0.5">
               <div>
+                Texnik admin:{" "}
+                <code className="text-[#111827]">
+                  admin@onlaynkuzatuv.uz
+                </code>{" "}
+                / <code className="text-[#111827]">admin1234</code>
+              </div>
+              <div>
                 1-o&apos;qituvchi:{" "}
                 <code className="text-[#111827]">
                   oqituvchi@onlaynkuzatuv.uz

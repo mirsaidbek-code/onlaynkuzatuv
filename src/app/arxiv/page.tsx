@@ -30,7 +30,11 @@ export default async function ArxivSahifa({
 
   return (
     <div className="min-h-screen bg-[#F8F9FA]">
-      <TopNav faol="arxiv" oqituvchiIsm={sessiya.oqituvchi.ism} />
+      <TopNav
+        faol="arxiv"
+        oqituvchiIsm={sessiya.oqituvchi.ism}
+        oqituvchiRoli={sessiya.oqituvchi.rol}
+      />
       <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6">
         <ArxivRoyxat
           boshlangichYozuvlar={yozuvlar}

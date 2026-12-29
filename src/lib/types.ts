@@ -97,3 +97,16 @@ export interface LiveKitMetadata {
   rol: FoydalanuvchiRoli;
   ism: string;
 }
+
+export interface AdminStatistika {
+  haftalikSessiyalar: number;
+  haftalikDarslar: number;
+  haftalikImtihonlar: number;
+  jamiOqituvchilar: number;
+  faolOqituvchilar: number;
+  bloklanganOqituvchilar: number;
+  saqlanganVideolar: number;
+  videolarHajmiBayt: number;
+  r2Ulangan: boolean;
+  manba: "supabase" | "sinov";
+}

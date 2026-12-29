@@ -1,15 +1,18 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
+  AdminStatistika,
   Hodisa,
   HodisaTuri,
   Ishtirokchi,
   IshtirokchiHolat,
+  Oqituvchi,
   Xona,
   XonaHolat,
   XonaTuri,
   Yozuv,
   YozuvXonaBilan,
 } from "./types";
+import { isR2Configured } from "./r2";
 import { xonaKodiYarat } from "./utils";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -776,4 +779,94 @@ export async function hodisalarRoyxatiniOlish(
   }
 
   return getSinovHodisalar().filter((h) => h.xona_id === xonaId);
+}
+
+export async function adminStatistikaOlish(
+  sinovOqituvchilar?: Oqituvchi[]
+): Promise<AdminStatistika> {
+  const yettiKunOldin = new Date(
+    Date.now() - 7 * 24 * 60 * 60 * 1000
+  ).toISOString();
+  const r2Ulangan = isR2Configured();
+
+  const client = getSupabaseServerClient();
+  if (client) {
+    const [xonalarRes, oqituvchilarRes, yozuvlarRes] = await Promise.all([
+      client
+        .from("xonalar")
+        .select("id, turi, yaratilgan_vaqt")
+        .gte("yaratilgan_vaqt", yettiKunOldin),
+      client.from("oqituvchilar").select("id, rol, faol"),
+      client.from("yozuvlar").select("id, hajm_bayt, holat").eq("holat", "tayyor"),
+    ]);
+
+    if (!xonalarRes.error && !oqituvchilarRes.error && !yozuvlarRes.error) {
+      const haftalikXonalar = (xonalarRes.data ?? []) as Array<{
+        id: string;
+        turi: XonaTuri;
+      }>;
+      const barchaOqituvchilar = (oqituvchilarRes.data ?? []) as Array<{
+        id: string;
+        rol: string;
+        faol: boolean;
+      }>;
+      const tayyorYozuvlar = (yozuvlarRes.data ?? []) as Array<{
+        id: string;
+        hajm_bayt: number | null;
+      }>;
+
+      const faqatOqituvchilar = barchaOqituvchilar.filter(
+        (o) => o.rol === "oqituvchi"
+      );
+
+      return {
+        haftalikSessiyalar: haftalikXonalar.length,
+        haftalikDarslar: haftalikXonalar.filter((x) => x.turi === "dars").length,
+        haftalikImtihonlar: haftalikXonalar.filter((x) => x.turi === "imtihon")
+          .length,
+        jamiOqituvchilar: faqatOqituvchilar.length,
+        faolOqituvchilar: faqatOqituvchilar.filter((o) => o.faol).length,
+        bloklanganOqituvchilar: faqatOqituvchilar.filter((o) => !o.faol).length,
+        saqlanganVideolar: tayyorYozuvlar.length,
+        videolarHajmiBayt: tayyorYozuvlar.reduce(
+          (jami, y) => jami + Number(y.hajm_bayt ?? 0),
+          0
+        ),
+        r2Ulangan,
+        manba: "supabase",
+      };
+    }
+
+    console.error(
+      "Admin statistikasini olishda xato:",
+      xonalarRes.error?.message ||
+        oqituvchilarRes.error?.message ||
+        yozuvlarRes.error?.message
+    );
+  }
+
+  const haftalikXonalar = getSinovXonalar().filter(
+    (x) => x.yaratilgan_vaqt >= yettiKunOldin
+  );
+  const faqatOqituvchilar = (sinovOqituvchilar ?? []).filter(
+    (o) => o.rol === "oqituvchi"
+  );
+  const tayyorYozuvlar = getSinovYozuvlar().filter((y) => y.holat === "tayyor");
+
+  return {
+    haftalikSessiyalar: haftalikXonalar.length,
+    haftalikDarslar: haftalikXonalar.filter((x) => x.turi === "dars").length,
+    haftalikImtihonlar: haftalikXonalar.filter((x) => x.turi === "imtihon")
+      .length,
+    jamiOqituvchilar: faqatOqituvchilar.length,
+    faolOqituvchilar: faqatOqituvchilar.filter((o) => o.faol).length,
+    bloklanganOqituvchilar: faqatOqituvchilar.filter((o) => !o.faol).length,
+    saqlanganVideolar: tayyorYozuvlar.length,
+    videolarHajmiBayt: tayyorYozuvlar.reduce(
+      (jami, y) => jami + Number(y.hajm_bayt ?? 0),
+      0
+    ),
+    r2Ulangan,
+    manba: "sinov",
+  };
 }

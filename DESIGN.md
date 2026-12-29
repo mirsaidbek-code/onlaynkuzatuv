@@ -50,6 +50,7 @@ Sokin, ko'zni charchatmaydigan va ishonchli akademik kuzatuv muhiti. Ranglar tej
 - Har ekranda bitta asosiy amal (`#1E3A5F` tugma); qolgan amallar ikkinchi darajali ko'rinishda.
 - Uzun tushuntirish o'rniga qisqa holat nomi, vaqt va raqamlar beriladi.
 - **Kirish ekrani (`/kirish`):** markazlashtirilgan `420px` kenglikdagi `#FFFFFF` karta (`1px solid #E5E7EB`, `8px` radius), `#F8F9FA` fon, email/telefon + parol `Input` maydonlari va bitta asosiy `#1E3A5F` "Kirish" tugmasi; ochiq ro'yxatdan o'tish havolasi yo'q.
+- **Texnik admin paneli (`/admin`):** tepada 3 ta statistika kartasi (`tabular-nums`: haftalik sessiyalar, faol o'qituvchilar, saqlangan videolar), pastda 2 ustunli tuzilma — chapda yangi o'qituvchi qo'shish kartasi (bitta `#1E3A5F` asosiy tugma), o'ngda qidiruv, tezkor holat filtrlari, parolni tiklash va bloklash/faollashtirish amallari bilan o'qituvchilar ro'yxati.
 
 ## Matn ohangi
 - Sokin, aniq va rasmiy-do'stona; murojaat: **siz**; qisqa jumlalar.

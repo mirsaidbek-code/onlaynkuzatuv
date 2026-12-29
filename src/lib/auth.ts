@@ -11,36 +11,66 @@ export const COOKIE_DEMO_SESSION = "ok_demo_session";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+
+export function isSupabaseServiceRoleConfigured(): boolean {
+  return (
+    isSupabaseConfigured() &&
+    Boolean(supabaseServiceKey && !supabaseServiceKey.includes("your-supabase"))
+  );
+}
 
 const DEMO_SECRET =
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
   process.env.LIVEKIT_API_SECRET ||
   "onlayn-kuzatuv-local-demo-secret";
 
-export const SINOV_OQITUVCHILAR: Array<Oqituvchi & { parol: string }> = [
-  {
-    id: "demo-oqituvchi-1",
-    auth_user_id: "demo-auth-1",
-    ism: "Demo O'qituvchi",
-    email: "oqituvchi@onlaynkuzatuv.uz",
-    telefon: "+998901234567",
-    rol: "oqituvchi",
-    faol: true,
-    yaratilgan_vaqt: "2026-12-26T08:00:00.000Z",
-    parol: "demo1234",
-  },
-  {
-    id: "demo-oqituvchi-2",
-    auth_user_id: "demo-auth-2",
-    ism: "Ikkinchi O'qituvchi",
-    email: "oqituvchi2@onlaynkuzatuv.uz",
-    telefon: "+998907654321",
-    rol: "oqituvchi",
-    faol: true,
-    yaratilgan_vaqt: "2026-12-26T08:05:00.000Z",
-    parol: "demo1234",
-  },
-];
+export type SinovOqituvchi = Oqituvchi & { parol: string };
+
+const globalForAuth = globalThis as unknown as {
+  __sinovOqituvchilar?: SinovOqituvchi[];
+};
+
+export function getSinovOqituvchilar(): SinovOqituvchi[] {
+  if (!globalForAuth.__sinovOqituvchilar) {
+    globalForAuth.__sinovOqituvchilar = [
+      {
+        id: "demo-admin-1",
+        auth_user_id: "demo-auth-admin",
+        ism: "Texnik Admin",
+        email: "admin@onlaynkuzatuv.uz",
+        telefon: "+998900000001",
+        rol: "admin",
+        faol: true,
+        yaratilgan_vaqt: "2026-12-26T07:30:00.000Z",
+        parol: "admin1234",
+      },
+      {
+        id: "demo-oqituvchi-1",
+        auth_user_id: "demo-auth-1",
+        ism: "Demo O'qituvchi",
+        email: "oqituvchi@onlaynkuzatuv.uz",
+        telefon: "+998901234567",
+        rol: "oqituvchi",
+        faol: true,
+        yaratilgan_vaqt: "2026-12-26T08:00:00.000Z",
+        parol: "demo1234",
+      },
+      {
+        id: "demo-oqituvchi-2",
+        auth_user_id: "demo-auth-2",
+        ism: "Ikkinchi O'qituvchi",
+        email: "oqituvchi2@onlaynkuzatuv.uz",
+        telefon: "+998907654321",
+        rol: "oqituvchi",
+        faol: true,
+        yaratilgan_vaqt: "2026-12-26T08:05:00.000Z",
+        parol: "demo1234",
+      },
+    ];
+  }
+  return globalForAuth.__sinovOqituvchilar;
+}
 
 export interface JoriySessiya {
   oqituvchi: Oqituvchi;
@@ -69,7 +99,7 @@ function demoTokenTekshir(token: string): Oqituvchi | null {
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(kutilgan))) {
     return null;
   }
-  const topildi = SINOV_OQITUVCHILAR.find((o) => o.id === id && o.faol);
+  const topildi = getSinovOqituvchilar().find((o) => o.id === id && o.faol);
   if (!topildi) return null;
   const { parol: _parol, ...oqituvchi } = topildi;
   void _parol;
@@ -95,7 +125,7 @@ export function getSupabaseUserClient(accessToken: string): SupabaseClient | nul
   });
 }
 
-function telefonNormallashtir(qiymat: string): string {
+export function telefonNormallashtir(qiymat: string): string {
   const toza = qiymat.replace(/[\s\-()]/g, "");
   if (toza.startsWith("+")) return toza;
   if (toza.startsWith("998") && toza.length === 12) return `+${toza}`;
@@ -241,7 +271,7 @@ export async function oqituvchiKirish({
 
   // Supabase sozlanmagan lokal sinov rejimi
   const normTel = telefonNormallashtir(tozaLogin);
-  const topildi = SINOV_OQITUVCHILAR.find((o) => {
+  const topildi = getSinovOqituvchilar().find((o) => {
     const loginMos = emailmi
       ? o.email?.toLowerCase() === tozaLogin.toLowerCase()
       : o.telefon === normTel;
@@ -347,6 +377,15 @@ export async function getJoriySessiya(): Promise<JoriySessiya | null> {
     accessToken: null,
     manba: "sinov",
   };
+}
+
+export async function getAdminSessiya(): Promise<JoriySessiya | null> {
+  const sessiya = await getJoriySessiya();
+  if (!sessiya) return null;
+  if (sessiya.oqituvchi.rol !== "admin" || !sessiya.oqituvchi.faol) {
+    return null;
+  }
+  return sessiya;
 }
 
 export function sessiyaCookieQoyish(

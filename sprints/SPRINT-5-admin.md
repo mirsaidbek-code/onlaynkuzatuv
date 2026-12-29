@@ -6,10 +6,10 @@
 
 ## Tasklar
 
-- [ ] Faqat texnik admin rolidagi foydalanuvchi kira oladigan `/admin` boshqaruv paneli va ruxsat tekshiruvi
-- [ ] Yangi o'qituvchi qo'shish formasi (ism, email/telefon, boshlang'ich parol) — Supabase Auth va `oqituvchilar` jadvaliga bir vaqtda yaratadi
-- [ ] O'qituvchilar ro'yxati — qidiruv, faol/bloklangan holatni o'zgartirish va parolni tiklash imkoni
-- [ ] Oddiy statistika paneli — haftalik o'tkazilgan dars/imtihon sessiyalari soni, faol o'qituvchilar va R2'dagi saqlangan videolar soni
+- [x] Faqat texnik admin rolidagi foydalanuvchi kira oladigan `/admin` boshqaruv paneli va ruxsat tekshiruvi
+- [x] Yangi o'qituvchi qo'shish formasi (ism, email/telefon, boshlang'ich parol) — Supabase Auth va `oqituvchilar` jadvaliga bir vaqtda yaratadi
+- [x] O'qituvchilar ro'yxati — qidiruv, faol/bloklangan holatni o'zgartirish va parolni tiklash imkoni
+- [x] Oddiy statistika paneli — haftalik o'tkazilgan dars/imtihon sessiyalari soni, faol o'qituvchilar va R2'dagi saqlangan videolar soni
 
 ## Qabul mezoni
 
@@ -19,11 +19,12 @@
 
 ## Hisobot
 
-<!-- reporter to'ldiradi -->
+- 2026-12-29: S5 barcha 4 ta task bajarildi va `npm run build` xatosiz o'tdi (src/app/admin/page.tsx, src/components/admin-panel.tsx, src/app/api/admin/oqituvchilar/, src/app/api/admin/statistika/route.ts)
 
 ## Handoff
 
-<!-- reporter to'ldiradi -->
+Keyingi: Jonli brauzerda S5 qabul mezonini (`/admin` orqali o'qituvchi qo'shish, bloklash, parol tiklash va statistika) tekshirish.
+Keyin: SPRINT 6 (ishga-tushirish) — Vercel deploy, 30 kunlik R2 video tozalash cron'i va xatolar monitoringi.
 
 ---
 

@@ -2,13 +2,19 @@ import Link from "next/link";
 import { Plus, ShieldCheck } from "lucide-react";
 import { ChiqishTugma } from "@/components/chiqish-tugma";
 import { Button } from "@/components/ui/button";
+import type { OqituvchiRoli } from "@/lib/types";
 
 interface TopNavProps {
-  faol?: "xonalar" | "arxiv" | "yangi-xona";
+  faol?: "xonalar" | "arxiv" | "yangi-xona" | "admin";
   oqituvchiIsm?: string;
+  oqituvchiRoli?: OqituvchiRoli;
 }
 
-export function TopNav({ faol = "xonalar", oqituvchiIsm }: TopNavProps) {
+export function TopNav({
+  faol = "xonalar",
+  oqituvchiIsm,
+  oqituvchiRoli,
+}: TopNavProps) {
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-[#E5E7EB] bg-white">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-4 sm:px-6">
@@ -44,6 +50,18 @@ export function TopNav({ faol = "xonalar", oqituvchiIsm }: TopNavProps) {
             >
               Arxiv
             </Link>
+            {oqituvchiRoli === "admin" && (
+              <Link
+                href="/admin"
+                className={`rounded-[6px] px-3 py-1.5 text-[14px] font-medium transition-colors ${
+                  faol === "admin"
+                    ? "bg-[#1E3A5F]/10 text-[#1E3A5F]"
+                    : "text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111827]"
+                }`}
+              >
+                Admin
+              </Link>
+            )}
           </nav>
         </div>
 
