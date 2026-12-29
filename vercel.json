@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/yozuv-tozalash",
+      "schedule": "0 22 * * *"
+    }
+  ]
+}

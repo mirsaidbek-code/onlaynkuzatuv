@@ -38,6 +38,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { xatoniQaydEt } from "@/lib/monitoring";
 import type {
   HodisaTuri,
   IshtirokchiHolat,
@@ -921,6 +922,12 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
           })();
         }}
         onError={(err) => {
+          xatoniQaydEt({
+            manba: "livekit_ulanish",
+            xabar: err.message || "O'quvchi LiveKit ulanish xatosi",
+            xonaKod: xona.kod,
+            tafsilot: { rol: "oquvchi", ekranQollabQuvvatlanadi },
+          });
           setXato(`Aloqa xatosi: ${err.message}`);
         }}
       >

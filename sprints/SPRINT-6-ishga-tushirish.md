@@ -7,8 +7,8 @@
 ## Tasklar
 
 - [ ] Loyihani Vercel'ga deploy qilish, barcha ishlab chiqarish (production) muhit o'zgaruvchilari va HTTPS domenini sozlash
-- [ ] 30 kundan oshgan video yozuvlarni Cloudflare R2'dan o'chirib, bazada `muddati_otdi` holatiga o'tkazadigan kundalik avtomatik vazifa (Vercel Cron)
-- [ ] Xatolar monitoringi va asosiy diagnostika (LiveKit ulanish xatolari, video yuklash xatolari) hamda Supabase baza zaxira nusxasi sozlamasini tekshirish
+- [x] 30 kundan oshgan video yozuvlarni Cloudflare R2'dan o'chirib, bazada `muddati_otdi` holatiga o'tkazadigan kundalik avtomatik vazifa (Vercel Cron)
+- [x] Xatolar monitoringi va asosiy diagnostika (LiveKit ulanish xatolari, video yuklash xatolari) hamda Supabase baza zaxira nusxasi sozlamasini tekshirish
 - [ ] 5-15 nafar ishtirokchi (noutbuk va telefon aralash) bilan real sharoitda sinov darsi o'tkazish — sust internet, video yozuv va LiveKit/R2 bepul limitlarini tekshirish
 - [ ] Birinchi o'quv markazi o'qituvchilarini `/admin` orqali qo'shib, qisqa foydalanish yo'riqnomasini tayyorlash
 
@@ -20,11 +20,12 @@
 
 ## Hisobot
 
-<!-- reporter to'ldiradi -->
+- 2026-12-29: 30 kunlik R2 video tozalash cron'i, xatolar diagnostikasi, `/api/health` hamda deploy va foydalanish qo'llanmalari qo'shildi (vercel.json, src/app/api/cron/yozuv-tozalash/route.ts, src/app/api/health/route.ts, src/app/api/diagnostika/xato/route.ts, docs/qollanma.md, docs/ishga-tushirish.md)
 
 ## Handoff
 
-<!-- reporter to'ldiradi -->
+Keyingi: `docs/ishga-tushirish.md` asosida loyihani Vercel'ga deploy qilish, production muhit o'zgaruvchilari va R2 CORS'ni sozlash.
+Keyin: `/admin` orqali birinchi o'quv markazi o'qituvchilarini qo'shib, `docs/qollanma.md` bilan 5-15 kishilik jonli sinov darsi o'tkazish.
 
 ---
 

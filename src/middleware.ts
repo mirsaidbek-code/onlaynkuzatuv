@@ -17,6 +17,10 @@ function ochiqYolmi(pathname: string): boolean {
   if (pathname.startsWith("/xona/")) return true;
   if (pathname === "/api/auth/kirish") return true;
   if (pathname === "/api/auth/chiqish") return true;
+  if (pathname === "/api/health") return true;
+  if (pathname === "/api/diagnostika/xato") return true;
+  // Vercel Cron endpointi ichida CRON_SECRET bilan tekshiriladi
+  if (pathname === "/api/cron/yozuv-tozalash") return true;
   // /api/livekit/token ichida rol bo'yicha tekshiriladi (o'qituvchi -> auth, o'quvchi -> rozilik)
   if (pathname === "/api/livekit/token") return true;
   // O'quvchi kutish ro'yxati va qoidabuzarlik hodisalari (ichida metod/rol bo'yicha tekshiriladi)

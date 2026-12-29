@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { xatoniQaydEt } from "@/lib/monitoring";
 import type { YozuvXonaBilan } from "@/lib/types";
 
 export type YozuvJarayonHolati =
@@ -143,6 +144,12 @@ export function useDarsYozuv(xonaKod: string) {
           err instanceof Error
             ? err.message
             : "Videoni yuklashda kutilmagan xato yuz berdi.";
+        xatoniQaydEt({
+          manba: "video_yuklash",
+          xabar,
+          xonaKod,
+          tafsilot: { hajmBayt: blob.size, davomiylik },
+        });
         setXato(xabar);
         setHolat("xato");
         return false;
@@ -248,6 +255,12 @@ export function useDarsYozuv(xonaKod: string) {
           "Ekran yozishga ruxsat berilmadi. Yozuvni boshlash uchun joriy dars oynasini tanlang."
         );
       } else {
+        xatoniQaydEt({
+          manba: "video_yozuv",
+          xabar: err instanceof Error ? err.message : "MediaRecorder xatosi",
+          xonaKod,
+          tafsilot: { errorName: domErr?.name ?? "unknown" },
+        });
         setXato("Video yozuvni boshlab bo'lmadi. Qayta urinib ko'ring.");
       }
       setHolat("xato");

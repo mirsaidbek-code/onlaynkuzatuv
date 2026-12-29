@@ -59,6 +59,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useDarsYozuv } from "@/hooks/use-dars-yozuv";
+import { xatoniQaydEt } from "@/lib/monitoring";
 import type {
   Hodisa,
   HodisaTuri,
@@ -1348,11 +1349,24 @@ export function KuzatuvPaneli({ xona }: KuzatuvPaneliProps) {
         xato?: string;
       };
       if (!javob.ok || !data.token || !data.url) {
-        setXato(data.xato ?? "Kuzatuv paneliga ulanib bo'lmadi.");
+        const xatoMatn = data.xato ?? "Kuzatuv paneliga ulanib bo'lmadi.";
+        xatoniQaydEt({
+          manba: "livekit_ulanish",
+          xabar: xatoMatn,
+          xonaKod: xona.kod,
+          tafsilot: { rol: "oqituvchi", status: javob.status },
+        });
+        setXato(xatoMatn);
         return;
       }
       setUlanish({ token: data.token, url: data.url });
     } catch {
+      xatoniQaydEt({
+        manba: "livekit_ulanish",
+        xabar: "O'qituvchi panelida token olishda tarmoq xatosi",
+        xonaKod: xona.kod,
+        tafsilot: { rol: "oqituvchi" },
+      });
       setXato("Tarmoq xatosi. Internet aloqasini tekshirib qayta urinib ko'ring.");
     } finally {
       setYuklanmoqda(false);
@@ -1418,7 +1432,15 @@ export function KuzatuvPaneli({ xona }: KuzatuvPaneliProps) {
           simulcast: true,
         },
       }}
-      onError={(err) => setXato(`LiveKit xatosi: ${err.message}`)}
+      onError={(err) => {
+        xatoniQaydEt({
+          manba: "livekit_ulanish",
+          xabar: err.message || "LiveKit ulanish xatosi",
+          xonaKod: xona.kod,
+          tafsilot: { rol: "oqituvchi" },
+        });
+        setXato(`LiveKit xatosi: ${err.message}`);
+      }}
     >
       <PanelIchki xona={xona} />
     </LiveKitRoom>

@@ -56,7 +56,7 @@ function sha256Hex(data: string): string {
  * Cloudflare R2 uchun S3-mos AWS Signature Version 4 presigned URL yaratadi.
  */
 function createR2PresignedUrl(params: {
-  method: "GET" | "PUT";
+  method: "GET" | "PUT" | "DELETE";
   faylKaliti: string;
   muddatSoniya: number;
   extraQuery?: Record<string, string>;
@@ -144,4 +144,43 @@ export async function yuklabOlishHavolasiYarat(params: {
       "response-content-disposition": `attachment; filename="${xavfsizNom}"`,
     },
   });
+}
+
+export async function faylOchirish(faylKaliti: string): Promise<{
+  ochirildi: boolean;
+  status: number;
+  xato?: string;
+}> {
+  if (!isR2Configured()) {
+    return {
+      ochirildi: false,
+      status: 0,
+      xato: "Cloudflare R2 sozlanmagan.",
+    };
+  }
+
+  try {
+    const url = createR2PresignedUrl({
+      method: "DELETE",
+      faylKaliti,
+      muddatSoniya: 120,
+    });
+    const res = await fetch(url, { method: "DELETE" });
+    // 200, 204 (o'chirildi) va 404 (allaqachon yo'q) muvaffaqiyatli hisoblanadi
+    if (res.ok || res.status === 404) {
+      return { ochirildi: true, status: res.status };
+    }
+    const matn = await res.text().catch(() => "");
+    return {
+      ochirildi: false,
+      status: res.status,
+      xato: `R2 o'chirish xatosi (${res.status}): ${matn.slice(0, 200)}`,
+    };
+  } catch (err) {
+    return {
+      ochirildi: false,
+      status: 0,
+      xato: err instanceof Error ? err.message : "R2 ulanish xatosi",
+    };
+  }
 }

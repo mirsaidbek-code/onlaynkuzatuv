@@ -12,7 +12,7 @@ import type {
   Yozuv,
   YozuvXonaBilan,
 } from "./types";
-import { isR2Configured } from "./r2";
+import { faylOchirish, isR2Configured } from "./r2";
 import { xonaKodiYarat } from "./utils";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -868,5 +868,132 @@ export async function adminStatistikaOlish(
     ),
     r2Ulangan,
     manba: "sinov",
+  };
+}
+
+export interface YozuvTozalashNatija {
+  topildi: number;
+  tozalandi: number;
+  r2Ochirildi: number;
+  xatolar: Array<{ yozuv_id: string; fayl_kaliti: string; xato: string }>;
+  manba: "supabase" | "sinov";
+  bajarilgan_vaqt: string;
+}
+
+export async function muddatiOtganYozuvlarniTozalash(): Promise<YozuvTozalashNatija> {
+  const hozirIso = new Date().toISOString();
+  const r2Ulangan = isR2Configured();
+  const xatolar: YozuvTozalashNatija["xatolar"] = [];
+  let tozalandi = 0;
+  let r2Ochirildi = 0;
+
+  const client = getSupabaseServerClient();
+  if (client) {
+    const { data, error } = await client
+      .from("yozuvlar")
+      .select("id, xona_id, fayl_kaliti, muddati_tugash_vaqti")
+      .eq("holat", "tayyor")
+      .lte("muddati_tugash_vaqti", hozirIso)
+      .limit(200);
+
+    if (error) {
+      throw new Error(`Muddati o'tgan yozuvlarni olishda xato: ${error.message}`);
+    }
+
+    const royxat = (data ?? []) as Array<{
+      id: string;
+      xona_id: string;
+      fayl_kaliti: string;
+      muddati_tugash_vaqti: string;
+    }>;
+
+    const yangilanganXonaIdlar = new Set<string>();
+
+    for (const yozuv of royxat) {
+      if (r2Ulangan) {
+        const ochirish = await faylOchirish(yozuv.fayl_kaliti);
+        if (!ochirish.ochirildi) {
+          xatolar.push({
+            yozuv_id: yozuv.id,
+            fayl_kaliti: yozuv.fayl_kaliti,
+            xato: ochirish.xato ?? "R2 faylni o'chirib bo'lmadi",
+          });
+          continue;
+        }
+        r2Ochirildi += 1;
+      }
+
+      const { error: updateError } = await client
+        .from("yozuvlar")
+        .update({ holat: "muddati_otdi" })
+        .eq("id", yozuv.id);
+
+      if (updateError) {
+        xatolar.push({
+          yozuv_id: yozuv.id,
+          fayl_kaliti: yozuv.fayl_kaliti,
+          xato: `Bazada holatni yangilash xatosi: ${updateError.message}`,
+        });
+        continue;
+      }
+
+      tozalandi += 1;
+      yangilanganXonaIdlar.add(yozuv.xona_id);
+    }
+
+    // Xonada boshqa faol (tayyor) yozuv qolmagan bo'lsa, xona holatini ham muddati_otdi qilamiz
+    for (const xonaId of yangilanganXonaIdlar) {
+      const { count } = await client
+        .from("yozuvlar")
+        .select("id", { count: "exact", head: true })
+        .eq("xona_id", xonaId)
+        .eq("holat", "tayyor");
+
+      if ((count ?? 0) === 0) {
+        await client
+          .from("xonalar")
+          .update({ holat: "muddati_otdi" })
+          .eq("id", xonaId)
+          .in("holat", ["yakunlandi", "yozuv_tayyor"]);
+      }
+    }
+
+    return {
+      topildi: royxat.length,
+      tozalandi,
+      r2Ochirildi,
+      xatolar,
+      manba: "supabase",
+      bajarilgan_vaqt: hozirIso,
+    };
+  }
+
+  // Sinov (in-memory) rejimida muddati o'tgan yozuvlarni belgilash
+  const sinovYozuvlar = getSinovYozuvlar();
+  const muddatiOtganlar = sinovYozuvlar.filter(
+    (y) => y.holat === "tayyor" && y.muddati_tugash_vaqti <= hozirIso
+  );
+
+  for (const yozuv of muddatiOtganlar) {
+    yozuv.holat = "muddati_otdi";
+    tozalandi += 1;
+    const xona = getSinovXonalar().find((x) => x.id === yozuv.xona_id);
+    if (xona && (xona.holat === "yozuv_tayyor" || xona.holat === "yakunlandi")) {
+      const qolgan = sinovYozuvlar.some(
+        (boshqa) => boshqa.xona_id === xona.id && boshqa.holat === "tayyor"
+      );
+      if (!qolgan) {
+        xona.holat = "muddati_otdi";
+      }
+    }
+  }
+
+  return {
+    topildi: muddatiOtganlar.length,
+    tozalandi,
+    r2Ochirildi,
+    xatolar,
+    manba: "sinov",
+    bajarilgan_vaqt: hozirIso,
   };
 }

@@ -13,7 +13,7 @@
   h1{font-size:34px;line-height:1.15;margin:0}
   .holat{color:var(--soft);margin:8px 0 0;font-size:18px}
   .hero{display:flex;gap:32px;align-items:center;margin:32px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
-  .ring{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 302.40000000000003deg,var(--line) 0)}
+  .ring{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 324deg,var(--line) 0)}
   .ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:30px;font-weight:800}
   .hero-son{font-size:20px;margin:0}
   .hero-son b{font-size:28px}
@@ -58,9 +58,9 @@
   <p class="holat">Hozir: SPRINT 6 — ishga-tushirish</p>
 
   <div class="hero">
-    <div class="ring" role="img" aria-label="84 foiz bajarildi"><div>84%</div></div>
+    <div class="ring" role="img" aria-label="90 foiz bajarildi"><div>90%</div></div>
     <div>
-      <p class="hero-son"><b>26</b> / 31 task bajarildi</p>
+      <p class="hero-son"><b>28</b> / 31 task bajarildi</p>
       <p class="kichik">5 / 6 sprint yakunlangan</p>
     </div>
   </div>
@@ -134,13 +134,13 @@
             <span class="pill joriy">Hozirgi</span>
           </div>
           <p class="sp-maqsad">Platformani Vercel'da HTTPS bilan ishga tushirish, 30 kunlik video tozalash va xatolar monitoringini sozlash hamda birinchi o'quv markazi bilan real sinov o'tkazish.</p>
-          <div class="bar"><div class="fill" style="width:0%"></div></div>
-          <p class="sp-son">0 / 5 task · 0%</p>
+          <div class="bar"><div class="fill" style="width:40%"></div></div>
+          <p class="sp-son">2 / 5 task · 40%</p>
         </summary>
-        <ul class="tasks"><li class=""><span class="box"></span><span>Loyihani Vercel'ga deploy qilish, barcha ishlab chiqarish (production) muhit o'zgaruvchilari va HTTPS domenini sozlash</span></li><li class=""><span class="box"></span><span>30 kundan oshgan video yozuvlarni Cloudflare R2'dan o'chirib, bazada <code>muddati_otdi</code> holatiga o'tkazadigan kundalik avtomatik vazifa (Vercel Cron)</span></li><li class=""><span class="box"></span><span>Xatolar monitoringi va asosiy diagnostika (LiveKit ulanish xatolari, video yuklash xatolari) hamda Supabase baza zaxira nusxasi sozlamasini tekshirish</span></li><li class=""><span class="box"></span><span>5-15 nafar ishtirokchi (noutbuk va telefon aralash) bilan real sharoitda sinov darsi o'tkazish — sust internet, video yozuv va LiveKit/R2 bepul limitlarini tekshirish</span></li><li class=""><span class="box"></span><span>Birinchi o'quv markazi o'qituvchilarini <code>/admin</code> orqali qo'shib, qisqa foydalanish yo'riqnomasini tayyorlash</span></li></ul>
+        <ul class="tasks"><li class=""><span class="box"></span><span>Loyihani Vercel'ga deploy qilish, barcha ishlab chiqarish (production) muhit o'zgaruvchilari va HTTPS domenini sozlash</span></li><li class="ok"><span class="box">✓</span><span>30 kundan oshgan video yozuvlarni Cloudflare R2'dan o'chirib, bazada <code>muddati_otdi</code> holatiga o'tkazadigan kundalik avtomatik vazifa (Vercel Cron)</span></li><li class="ok"><span class="box">✓</span><span>Xatolar monitoringi va asosiy diagnostika (LiveKit ulanish xatolari, video yuklash xatolari) hamda Supabase baza zaxira nusxasi sozlamasini tekshirish</span></li><li class=""><span class="box"></span><span>5-15 nafar ishtirokchi (noutbuk va telefon aralash) bilan real sharoitda sinov darsi o'tkazish — sust internet, video yozuv va LiveKit/R2 bepul limitlarini tekshirish</span></li><li class=""><span class="box"></span><span>Birinchi o'quv markazi o'qituvchilarini <code>/admin</code> orqali qo'shib, qisqa foydalanish yo'riqnomasini tayyorlash</span></li></ul>
       </details></div>
-  
-  <section class="panel"><h2>Oxirgi hisobotlar</h2><ul class="log"><li><span class="log-s">S5</span>2026-12-29: S5 barcha 4 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (src/app/admin/page.tsx, src/components/admin-panel.tsx, src/app/api/admin/oqituvchilar/, src/app/api/admin/statistika/route.ts)</li><li><span class="log-s">S4</span>2026-12-29: S4 barcha 6 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (src/lib/supabase.ts, src/lib/livekit.ts, src/app/api/xonalar/[kod]/, src/components/oquvchi-xona.tsx, src/components/kuzatuv-paneli.tsx)</li><li><span class="log-s">S3</span>2026-12-29: S3 barcha 5 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (src/app/kirish/page.tsx, src/lib/auth.ts, src/middleware.ts, supabase/migrations/003_auth_rls.sql, src/app/api/livekit/token/route.ts, src/components/oquvchi-xona.tsx)</li><li><span class="log-s">S2</span>2026-12-28: S2 barcha 5 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/002_toliq_model.sql, src/lib/r2.ts, src/hooks/use-dars-yozuv.ts, src/app/api/yozuvlar/, src/app/arxiv/page.tsx)</li><li><span class="log-s">S1</span>2026-12-26: S1 barcha 6 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/001_xonalar.sql, src/app/api/xonalar/route.ts, src/app/api/livekit/token/route.ts, src/components/oquvchi-xona.tsx, src/components/kuzatuv-paneli.tsx)</li></ul></section>
+  <section class="panel"><h2>Keyingi qadam</h2><p>Keyingi: <code>docs/ishga-tushirish.md</code> asosida loyihani Vercel'ga deploy qilish, production muhit o'zgaruvchilari va R2 CORS'ni sozlash. Keyin: <code>/admin</code> orqali birinchi o'quv markazi o'qituvchilarini qo'shib, <code>docs/qollanma.md</code> bilan 5-15 kishilik jonli sinov darsi o'tkazish.</p></section>
+  <section class="panel"><h2>Oxirgi hisobotlar</h2><ul class="log"><li><span class="log-s">S6</span>2026-12-29: 30 kunlik R2 video tozalash cron'i, xatolar diagnostikasi, <code>/api/health</code> hamda deploy va foydalanish qo'llanmalari qo'shildi (vercel.json, src/app/api/cron/yozuv-tozalash/route.ts, src/app/api/health/route.ts, src/app/api/diagnostika/xato/route.ts, docs/qollanma.md, docs/ishga-tushirish.md)</li><li><span class="log-s">S5</span>2026-12-29: S5 barcha 4 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (src/app/admin/page.tsx, src/components/admin-panel.tsx, src/app/api/admin/oqituvchilar/, src/app/api/admin/statistika/route.ts)</li><li><span class="log-s">S4</span>2026-12-29: S4 barcha 6 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (src/lib/supabase.ts, src/lib/livekit.ts, src/app/api/xonalar/[kod]/, src/components/oquvchi-xona.tsx, src/components/kuzatuv-paneli.tsx)</li><li><span class="log-s">S3</span>2026-12-29: S3 barcha 5 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (src/app/kirish/page.tsx, src/lib/auth.ts, src/middleware.ts, supabase/migrations/003_auth_rls.sql, src/app/api/livekit/token/route.ts, src/components/oquvchi-xona.tsx)</li><li><span class="log-s">S2</span>2026-12-28: S2 barcha 5 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/002_toliq_model.sql, src/lib/r2.ts, src/hooks/use-dars-yozuv.ts, src/app/api/yozuvlar/, src/app/arxiv/page.tsx)</li><li><span class="log-s">S1</span>2026-12-26: S1 barcha 6 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/001_xonalar.sql, src/app/api/xonalar/route.ts, src/app/api/livekit/token/route.ts, src/components/oquvchi-xona.tsx, src/components/kuzatuv-paneli.tsx)</li></ul></section>
 
   <footer>Bu sahifa sprints/ fayllaridan avtomatik yasaladi — qo'lda tahrirlamang. projectbuilder plugin</footer>
 </main>
