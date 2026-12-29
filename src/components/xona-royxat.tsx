@@ -28,12 +28,16 @@ function holatKorinishi(holat: XonaHolat): {
   switch (holat) {
     case "faol":
       return { matn: "Faol", variant: "muvaffaqiyat" };
-    case "kutilmoqda":
     case "yaratildi":
+      return { matn: "Yaratildi", variant: "asosiy" };
+    case "kutilmoqda":
       return { matn: "Kutilmoqda", variant: "ogohlantirish" };
     case "yakunlandi":
-    case "yozuv_tayyor":
       return { matn: "Yakunlandi", variant: "neytral" };
+    case "yozuv_tayyor":
+      return { matn: "Yozuv tayyor", variant: "muvaffaqiyat" };
+    case "muddati_otdi":
+      return { matn: "Muddati o'tdi", variant: "neytral" };
     default:
       return { matn: holat, variant: "neytral" };
   }
@@ -179,12 +183,20 @@ export function XonaRoyxat({ xonalar, manba }: XonaRoyxatProps) {
                       )}
                     </Button>
 
-                    <Button asChild size="sm" className="ml-auto">
-                      <Link href={`/panel/${xona.kod}`}>
-                        <MonitorPlay className="h-4 w-4" />
-                        Panelga kirish
-                      </Link>
-                    </Button>
+                    {xona.holat === "yakunlandi" ||
+                    xona.holat === "yozuv_tayyor" ||
+                    xona.holat === "muddati_otdi" ? (
+                      <Button asChild variant="secondary" size="sm" className="ml-auto">
+                        <Link href="/arxiv">Arxivda ko&apos;rish</Link>
+                      </Button>
+                    ) : (
+                      <Button asChild size="sm" className="ml-auto">
+                        <Link href={`/panel/${xona.kod}`}>
+                          <MonitorPlay className="h-4 w-4" />
+                          Panelga kirish
+                        </Link>
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>

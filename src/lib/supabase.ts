@@ -1,6 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
+  Hodisa,
+  HodisaTuri,
   Ishtirokchi,
+  IshtirokchiHolat,
   Xona,
   XonaHolat,
   XonaTuri,
@@ -14,6 +17,33 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
 export const YOZUV_SAQLASH_KUNLARI = 30;
+
+export const YOPILGAN_XONA_HOLATLARI: readonly XonaHolat[] = [
+  "yakunlandi",
+  "yozuv_tayyor",
+  "muddati_otdi",
+];
+
+export function xonaYopilganmi(holat: XonaHolat): boolean {
+  return YOPILGAN_XONA_HOLATLARI.includes(holat);
+}
+
+const RUXSAT_ETILGAN_OTISHLAR: Record<XonaHolat, readonly XonaHolat[]> = {
+  yaratildi: ["kutilmoqda", "faol", "yakunlandi"],
+  kutilmoqda: ["faol", "yakunlandi", "yozuv_tayyor"],
+  faol: ["yakunlandi", "yozuv_tayyor"],
+  yakunlandi: ["yozuv_tayyor", "muddati_otdi"],
+  yozuv_tayyor: ["muddati_otdi"],
+  muddati_otdi: [],
+};
+
+export function xonaHolatOtishiMumkinmi(
+  joriy: XonaHolat,
+  yangi: XonaHolat
+): boolean {
+  if (joriy === yangi) return true;
+  return RUXSAT_ETILGAN_OTISHLAR[joriy]?.includes(yangi) ?? false;
+}
 
 function isRealValue(val: string): boolean {
   return Boolean(
@@ -65,6 +95,7 @@ const globalForSeed = globalThis as unknown as {
   __sinovXonalar?: Xona[];
   __sinovYozuvlar?: YozuvXonaBilan[];
   __sinovIshtirokchilar?: Ishtirokchi[];
+  __sinovHodisalar?: Hodisa[];
 };
 
 function getSinovXonalar(): Xona[] {
@@ -147,6 +178,13 @@ function getSinovIshtirokchilar(): Ishtirokchi[] {
   return globalForSeed.__sinovIshtirokchilar;
 }
 
+function getSinovHodisalar(): Hodisa[] {
+  if (!globalForSeed.__sinovHodisalar) {
+    globalForSeed.__sinovHodisalar = [];
+  }
+  return globalForSeed.__sinovHodisalar;
+}
+
 export async function xonalarRoyxatiniOlish(
   kontekst: OqituvchiKontekst
 ): Promise<{
@@ -227,7 +265,7 @@ export async function yangiXonaYaratish(
         nomi: nomi.trim(),
         turi,
         kod,
-        holat: "kutilmoqda",
+        holat: "yaratildi",
         oqituvchi_id: kontekst.oqituvchiId,
       })
       .select("id, nomi, turi, kod, holat, oqituvchi_id, yaratilgan_vaqt, yakunlangan_vaqt")
@@ -244,7 +282,7 @@ export async function yangiXonaYaratish(
     nomi: nomi.trim(),
     turi,
     kod,
-    holat: "kutilmoqda",
+    holat: "yaratildi",
     oqituvchi_id: kontekst.oqituvchiId,
     yaratilgan_vaqt: new Date().toISOString(),
   };
@@ -579,4 +617,163 @@ export async function ishtirokchiQoshish(
   };
   getSinovIshtirokchilar().unshift(yangi);
   return { ishtirokchi: yangi, manba: "sinov" };
+}
+
+export async function ishtirokchilarRoyxatiniOlish(
+  xonaId: string,
+  kontekst?: OqituvchiKontekst
+): Promise<Ishtirokchi[]> {
+  const client = getEffectiveClient(kontekst);
+  if (client) {
+    const { data, error } = await client
+      .from("ishtirokchilar")
+      .select(
+        "id, xona_id, ism, livekit_identity, rozilik_berdi, rozilik_vaqti, holat, qurilma_turi, kirgan_vaqt, chiqqan_vaqt"
+      )
+      .eq("xona_id", xonaId)
+      .order("kirgan_vaqt", { ascending: false });
+
+    if (!error && data) {
+      return data as Ishtirokchi[];
+    }
+    console.error("Supabase ishtirokchilarni olishda xato:", error?.message);
+  }
+
+  return getSinovIshtirokchilar().filter((i) => i.xona_id === xonaId);
+}
+
+export async function ishtirokchiniIdBoyichaOlish(
+  ishtirokchiId: string,
+  kontekst?: OqituvchiKontekst
+): Promise<Ishtirokchi | null> {
+  const client = getEffectiveClient(kontekst);
+  if (client) {
+    const { data, error } = await client
+      .from("ishtirokchilar")
+      .select(
+        "id, xona_id, ism, livekit_identity, rozilik_berdi, rozilik_vaqti, holat, qurilma_turi, kirgan_vaqt, chiqqan_vaqt"
+      )
+      .eq("id", ishtirokchiId)
+      .maybeSingle();
+
+    if (!error && data) {
+      return data as Ishtirokchi;
+    }
+    return null;
+  }
+
+  return (
+    getSinovIshtirokchilar().find((i) => i.id === ishtirokchiId) ?? null
+  );
+}
+
+export async function ishtirokchiHolatiniYangilash(
+  ishtirokchiId: string,
+  holat: IshtirokchiHolat,
+  kontekst?: OqituvchiKontekst
+): Promise<Ishtirokchi | null> {
+  const chiqqan =
+    holat === "chiqdi" || holat === "rad_etildi" || holat === "chiqarildi"
+      ? new Date().toISOString()
+      : null;
+
+  const client = getEffectiveClient(kontekst);
+  if (client) {
+    const yangilanish: Record<string, unknown> = { holat };
+    if (chiqqan) {
+      yangilanish.chiqqan_vaqt = chiqqan;
+    }
+    const { data, error } = await client
+      .from("ishtirokchilar")
+      .update(yangilanish)
+      .eq("id", ishtirokchiId)
+      .select(
+        "id, xona_id, ism, livekit_identity, rozilik_berdi, rozilik_vaqti, holat, qurilma_turi, kirgan_vaqt, chiqqan_vaqt"
+      )
+      .maybeSingle();
+
+    if (!error && data) {
+      return data as Ishtirokchi;
+    }
+    console.error("Supabase ishtirokchi holatini yangilashda xato:", error?.message);
+    return null;
+  }
+
+  const topildi = getSinovIshtirokchilar().find((i) => i.id === ishtirokchiId);
+  if (!topildi) return null;
+  topildi.holat = holat;
+  if (chiqqan) {
+    topildi.chiqqan_vaqt = chiqqan;
+  }
+  return topildi;
+}
+
+export interface YangiHodisaInput {
+  xona_id: string;
+  ishtirokchi_id?: string | null;
+  ishtirokchi_ismi: string;
+  turi: HodisaTuri;
+  tafsilot?: string | null;
+}
+
+export async function hodisaQoshish(
+  input: YangiHodisaInput
+): Promise<{ hodisa: Hodisa; manba: "supabase" | "sinov" }> {
+  const client = getSupabaseServerClient();
+  if (client) {
+    const { data, error } = await client
+      .from("hodisalar")
+      .insert({
+        xona_id: input.xona_id,
+        ishtirokchi_id: input.ishtirokchi_id ?? null,
+        ishtirokchi_ismi: input.ishtirokchi_ismi,
+        turi: input.turi,
+        tafsilot: input.tafsilot ?? null,
+      })
+      .select(
+        "id, xona_id, ishtirokchi_id, ishtirokchi_ismi, turi, tafsilot, yaratilgan_vaqt"
+      )
+      .single();
+
+    if (!error && data) {
+      return { hodisa: data as Hodisa, manba: "supabase" };
+    }
+    console.error("Supabase hodisa saqlashda xato:", error?.message);
+  }
+
+  const yangi: Hodisa = {
+    id: `local-hodisa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    xona_id: input.xona_id,
+    ishtirokchi_id: input.ishtirokchi_id ?? null,
+    ishtirokchi_ismi: input.ishtirokchi_ismi,
+    turi: input.turi,
+    tafsilot: input.tafsilot ?? null,
+    yaratilgan_vaqt: new Date().toISOString(),
+  };
+  getSinovHodisalar().unshift(yangi);
+  return { hodisa: yangi, manba: "sinov" };
+}
+
+export async function hodisalarRoyxatiniOlish(
+  xonaId: string,
+  kontekst?: OqituvchiKontekst
+): Promise<Hodisa[]> {
+  const client = getEffectiveClient(kontekst);
+  if (client) {
+    const { data, error } = await client
+      .from("hodisalar")
+      .select(
+        "id, xona_id, ishtirokchi_id, ishtirokchi_ismi, turi, tafsilot, yaratilgan_vaqt"
+      )
+      .eq("xona_id", xonaId)
+      .order("yaratilgan_vaqt", { ascending: false })
+      .limit(200);
+
+    if (!error && data) {
+      return data as Hodisa[];
+    }
+    console.error("Supabase hodisalarni olishda xato:", error?.message);
+  }
+
+  return getSinovHodisalar().filter((h) => h.xona_id === xonaId);
 }

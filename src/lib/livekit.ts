@@ -1,4 +1,4 @@
-import { AccessToken } from "livekit-server-sdk";
+import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 import type { FoydalanuvchiRoli, LiveKitMetadata } from "./types";
 
 export function isLiveKitConfigured(): boolean {
@@ -23,10 +23,12 @@ export async function liveKitTokenYarat({
   xonaKodi,
   ism,
   rol,
+  identity: berilganIdentity,
 }: {
   xonaKodi: string;
   ism: string;
   rol: FoydalanuvchiRoli;
+  identity?: string;
 }): Promise<{ token: string; identity: string; url: string }> {
   const apiKey = process.env.LIVEKIT_API_KEY;
   const apiSecret = process.env.LIVEKIT_API_SECRET;
@@ -39,7 +41,7 @@ export async function liveKitTokenYarat({
   }
 
   const suffix = Math.random().toString(36).slice(2, 7);
-  const identity = `${rol}-${suffix}`;
+  const identity = berilganIdentity?.trim() || `${rol}-${suffix}`;
   const metadata: LiveKitMetadata = { rol, ism };
 
   const at = new AccessToken(apiKey, apiSecret, {
@@ -76,4 +78,25 @@ export async function liveKitTokenYarat({
 
   const token = await at.toJwt();
   return { token, identity, url };
+}
+
+export async function liveKitIshtirokchiniChiqar(
+  xonaKodi: string,
+  identity: string
+): Promise<void> {
+  if (!isLiveKitConfigured() || !identity) return;
+  const apiKey = process.env.LIVEKIT_API_KEY;
+  const apiSecret = process.env.LIVEKIT_API_SECRET;
+  const wsUrl = getLiveKitUrl();
+  if (!apiKey || !apiSecret || !wsUrl) return;
+
+  try {
+    const httpUrl = wsUrl
+      .replace(/^wss:\/\//i, "https://")
+      .replace(/^ws:\/\//i, "http://");
+    const roomService = new RoomServiceClient(httpUrl, apiKey, apiSecret);
+    await roomService.removeParticipant(xonaKodi, identity);
+  } catch (err) {
+    console.warn("LiveKit ishtirokchini chiqarishda ogohlantirish:", err);
+  }
 }

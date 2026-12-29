@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { getJoriySessiya, getSupabaseUserClient } from "@/lib/auth";
 import { isLiveKitConfigured, liveKitTokenYarat } from "@/lib/livekit";
 import {
-  ishtirokchiQoshish,
+  ishtirokchiniIdBoyichaOlish,
+  xonaHolatiniYangilash,
   xonaniKodBoyichaOlish,
+  xonaYopilganmi,
 } from "@/lib/supabase";
 import type { FoydalanuvchiRoli } from "@/lib/types";
 
@@ -14,7 +16,7 @@ export async function POST(request: Request) {
       ism?: unknown;
       rol?: unknown;
       rozilik?: unknown;
-      qurilmaTuri?: unknown;
+      ishtirokchiId?: unknown;
     };
 
     const kod =
@@ -53,11 +55,12 @@ export async function POST(request: Request) {
       const supabaseClient = sessiya.accessToken
         ? getSupabaseUserClient(sessiya.accessToken)
         : null;
-
-      const xona = await xonaniKodBoyichaOlish(kod, {
+      const kontekst = {
         oqituvchiId: sessiya.oqituvchi.id,
         supabaseClient,
-      });
+      };
+
+      const xona = await xonaniKodBoyichaOlish(kod, kontekst);
 
       if (!xona) {
         return NextResponse.json(
@@ -66,9 +69,9 @@ export async function POST(request: Request) {
         );
       }
 
-      if (xona.holat === "yakunlandi" || xona.holat === "muddati_otdi") {
+      if (xonaYopilganmi(xona.holat)) {
         return NextResponse.json(
-          { xato: "Bu xona yakunlangan." },
+          { xato: "Bu xona yakunlangan. Qayta kirish bloklangan." },
           { status: 410 }
         );
       }
@@ -83,6 +86,10 @@ export async function POST(request: Request) {
         );
       }
 
+      if (xona.holat === "yaratildi" || xona.holat === "kutilmoqda") {
+        await xonaHolatiniYangilash(xona.id, "faol", kontekst);
+      }
+
       const { token, identity, url } = await liveKitTokenYarat({
         xonaKodi: xona.kod,
         ism: sessiya.oqituvchi.ism,
@@ -94,28 +101,23 @@ export async function POST(request: Request) {
         url,
         identity,
         rol: "oqituvchi",
-        xona,
+        xona: {
+          ...xona,
+          holat:
+            xona.holat === "yaratildi" || xona.holat === "kutilmoqda"
+              ? "faol"
+              : xona.holat,
+        },
       });
     }
 
-    // 2. O'quvchi roli uchun ism va majburiy rozilikni tekshirish
-    const ism = typeof body.ism === "string" ? body.ism.trim() : "";
-    const rozilik = body.rozilik === true;
-    const qurilmaTuri =
-      body.qurilmaTuri === "telefon" ? "telefon" : "noutbuk";
+    // 2. O'quvchi roli: faqat kutish ro'yxatidan o'qituvchi QABUL QILGAN o'quvchiga token beriladi
+    const ishtirokchiId =
+      typeof body.ishtirokchiId === "string" ? body.ishtirokchiId.trim() : "";
 
-    if (ism.length < 2) {
+    if (!ishtirokchiId) {
       return NextResponse.json(
-        { xato: "Ism kamida 2 ta belgidan iborat bo'lishi kerak." },
-        { status: 400 }
-      );
-    }
-
-    if (!rozilik) {
-      return NextResponse.json(
-        {
-          xato: "Kirish uchun \"Kamera, ekran kuzatiladi va video yoziladi\" rozilik katakchasini belgilash majburiy.",
-        },
+        { xato: "Avval kutish ro'yxatiga so'rov yuboring." },
         { status: 400 }
       );
     }
@@ -128,10 +130,55 @@ export async function POST(request: Request) {
       );
     }
 
-    if (xona.holat === "yakunlandi" || xona.holat === "muddati_otdi") {
+    if (xonaYopilganmi(xona.holat)) {
       return NextResponse.json(
-        { xato: "Bu xona yakunlangan." },
+        { xato: "Bu xona yakunlangan. Qayta kirish bloklangan." },
         { status: 410 }
+      );
+    }
+
+    const ishtirokchi = await ishtirokchiniIdBoyichaOlish(ishtirokchiId);
+    if (!ishtirokchi || ishtirokchi.xona_id !== xona.id) {
+      return NextResponse.json(
+        { xato: "Kutish ro'yxatidagi yozuv topilmadi." },
+        { status: 404 }
+      );
+    }
+
+    if (!ishtirokchi.rozilik_berdi) {
+      return NextResponse.json(
+        {
+          xato: "Kirish uchun \"Kamera, ekran kuzatiladi va video yoziladi\" rozilik katakchasini belgilash majburiy.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (ishtirokchi.holat === "kutishda") {
+      return NextResponse.json(
+        { xato: "O'qituvchi tasdig'i kutilmoqda." },
+        { status: 403 }
+      );
+    }
+
+    if (ishtirokchi.holat === "rad_etildi") {
+      return NextResponse.json(
+        { xato: "O'qituvchi kirish so'rovingizni rad etdi." },
+        { status: 403 }
+      );
+    }
+
+    if (ishtirokchi.holat === "chiqarildi") {
+      return NextResponse.json(
+        { xato: "Siz o'qituvchi tomonidan xonadan chiqarildingiz." },
+        { status: 403 }
+      );
+    }
+
+    if (ishtirokchi.holat !== "qabul_qilindi") {
+      return NextResponse.json(
+        { xato: "Xonaga kirish ruxsati faol emas." },
+        { status: 403 }
       );
     }
 
@@ -147,18 +194,9 @@ export async function POST(request: Request) {
 
     const { token, identity, url } = await liveKitTokenYarat({
       xonaKodi: xona.kod,
-      ism,
+      ism: ishtirokchi.ism,
       rol: "oquvchi",
-    });
-
-    const rozilikVaqti = new Date().toISOString();
-    const { ishtirokchi } = await ishtirokchiQoshish({
-      xona_id: xona.id,
-      ism,
-      livekit_identity: identity,
-      rozilik_berdi: true,
-      rozilik_vaqti: rozilikVaqti,
-      qurilma_turi: qurilmaTuri,
+      identity: ishtirokchi.livekit_identity ?? undefined,
     });
 
     return NextResponse.json({
@@ -167,7 +205,6 @@ export async function POST(request: Request) {
       identity,
       rol: "oquvchi",
       ishtirokchiId: ishtirokchi.id,
-      rozilikVaqti,
       xona,
     });
   } catch (err) {

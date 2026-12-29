@@ -6,12 +6,12 @@
 
 ## Tasklar
 
-- [ ] Kutish ro'yxati oqimi — o'quvchi `kutishda` holatida turadi, o'qituvchi "Qabul qilish", "Rad etish" yoki dars davomida "Chiqarish" tugmasi bilan boshqaradi
-- [ ] Xona holatlar zanjirini (`yaratildi` -> `kutilmoqda` -> `faol` -> `yakunlandi` -> `yozuv_tayyor`) to'liq qo'llash va yopilgan xonaga qayta kirishni bloklash
-- [ ] Qoidabuzarlik detektori — o'quvchi kamera/ekranni o'chirsa yoki boshqa tab/oynaga o'tsa (`visibilitychange` / track muted) real vaqtda o'qituvchi panelida qizil belgi + ogohlantirish chiqishi va `hodisalar` jadvaliga yozilishi
-- [ ] O'qituvchi panelida dars hodisalari jurnali yon paneli va o'quvchi ekranini kattalashtirib (spotlight) ko'rish imkoni
-- [ ] LiveKit simulcast / adaptive bitrate sozlamasi (5-15 o'quvchi panjarasida past sifat, kattalashtirilganda yuqori sifat) va internet uzilib qayta ulanganda xonaga avtomatik qaytish
-- [ ] Telefon va noutbuk brauzerlari uchun moslashuvchan interfeys — telefonda ekran ulashish cheklangan brauzerda aniq tushuntirish ko'rsatib kamera bilan ishlashni davom ettirish
+- [x] Kutish ro'yxati oqimi — o'quvchi `kutishda` holatida turadi, o'qituvchi "Qabul qilish", "Rad etish" yoki dars davomida "Chiqarish" tugmasi bilan boshqaradi
+- [x] Xona holatlar zanjirini (`yaratildi` -> `kutilmoqda` -> `faol` -> `yakunlandi` -> `yozuv_tayyor`) to'liq qo'llash va yopilgan xonaga qayta kirishni bloklash
+- [x] Qoidabuzarlik detektori — o'quvchi kamera/ekranni o'chirsa yoki boshqa tab/oynaga o'tsa (`visibilitychange` / track muted) real vaqtda o'qituvchi panelida qizil belgi + ogohlantirish chiqishi va `hodisalar` jadvaliga yozilishi
+- [x] O'qituvchi panelida dars hodisalari jurnali yon paneli va o'quvchi ekranini kattalashtirib (spotlight) ko'rish imkoni
+- [x] LiveKit simulcast / adaptive bitrate sozlamasi (5-15 o'quvchi panjarasida past sifat, kattalashtirilganda yuqori sifat) va internet uzilib qayta ulanganda xonaga avtomatik qaytish
+- [x] Telefon va noutbuk brauzerlari uchun moslashuvchan interfeys — telefonda ekran ulashish cheklangan brauzerda aniq tushuntirish ko'rsatib kamera bilan ishlashni davom ettirish
 
 ## Qabul mezoni
 
@@ -21,11 +21,12 @@
 
 ## Hisobot
 
-<!-- reporter to'ldiradi -->
+- 2026-12-29: S4 barcha 6 ta task bajarildi va `npm run build` xatosiz o'tdi (src/lib/supabase.ts, src/lib/livekit.ts, src/app/api/xonalar/[kod]/, src/components/oquvchi-xona.tsx, src/components/kuzatuv-paneli.tsx)
 
 ## Handoff
 
-<!-- reporter to'ldiradi -->
+Keyingi: Jonli brauzerda S4 qabul mezonini (kutish ro'yxati, qoidabuzarlik detektori, spotlight va mobil rejim) tekshirish.
+Keyin: SPRINT 5 (admin) — `/admin` paneli, o'qituvchi qo'shish/bloklash va haftalik statistika.
 
 ---
 

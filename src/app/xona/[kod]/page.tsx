@@ -3,7 +3,7 @@ import { AlertCircle } from "lucide-react";
 import { OquvchiXona } from "@/components/oquvchi-xona";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { xonaniKodBoyichaOlish } from "@/lib/supabase";
+import { xonaniKodBoyichaOlish, xonaYopilganmi } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export default async function OquvchiXonaPage({ params }: XonaPageProps) {
   const { kod } = await params;
   const xona = await xonaniKodBoyichaOlish(kod);
 
-  if (!xona || xona.holat === "yakunlandi" || xona.holat === "muddati_otdi") {
+  if (!xona || xonaYopilganmi(xona.holat)) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F8F9FA] px-4">
         <Card className="w-full max-w-[440px]">

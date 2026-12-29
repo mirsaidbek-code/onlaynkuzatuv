@@ -19,6 +19,10 @@ function ochiqYolmi(pathname: string): boolean {
   if (pathname === "/api/auth/chiqish") return true;
   // /api/livekit/token ichida rol bo'yicha tekshiriladi (o'qituvchi -> auth, o'quvchi -> rozilik)
   if (pathname === "/api/livekit/token") return true;
+  // O'quvchi kutish ro'yxati va qoidabuzarlik hodisalari (ichida metod/rol bo'yicha tekshiriladi)
+  if (/^\/api\/xonalar\/[^/]+\/(ishtirokchilar(\/[^/]+)?|hodisalar)$/.test(pathname)) {
+    return true;
+  }
   return false;
 }
 
