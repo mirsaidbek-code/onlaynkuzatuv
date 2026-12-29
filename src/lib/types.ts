@@ -56,6 +56,7 @@ export interface Ishtirokchi {
   ism: string;
   livekit_identity: string | null;
   rozilik_berdi: boolean;
+  rozilik_vaqti?: string | null;
   holat: IshtirokchiHolat;
   qurilma_turi: "noutbuk" | "telefon";
   kirgan_vaqt: string;

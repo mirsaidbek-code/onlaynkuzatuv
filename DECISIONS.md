@@ -23,6 +23,7 @@ Loyiha bo'yicha qabul qilingan barcha mahsulot va texnik qarorlar jurnali.
 | 2026-12-26 | **Maket vositasi:** `prototip.html` | Google Stitch MCP ulanmagan, foydalanuvchi bitta faylda darhol bosib ko'riladigan prototipni tanladi |
 | 2026-12-26 | **Dizayn tizimi tasdiqlandi:** Variant A — Sokin Akademiya | Foydalanuvchi tanlovi: sokin `#F8F9FA`/`#E5E7EB` neytral asos, chuqur ko'k `#1E3A5F` tugma va miltillashsiz yumshoq ogohlantirishlar uzoq dars/imtihon kuzatuviga mos |
 | 2026-12-28 | **Cloudflare R2 imzolash:** tashqi AWS SDK o'rniga Node `crypto` bilan AWS SigV4 presigned URL | Bog'liqliklarni kamaytirish, build hajmini kichik tutish va R2 PUT/GET havolalarini yengil yaratish |
+| 2026-12-29 | **O'qituvchi kirish ekrani (`/kirish`) va HttpOnly cookie sessiya:** `DESIGN.md` tokenlari bilan markazlashtirilgan kirish kartasi; Supabase Auth tokenlari `HttpOnly` cookie'da saqlanadi | Ochiq ro'yxatdan o'tish yopiq, middleware va Server Component'lar sessiyani xavfsiz tekshirishi hamda Supabase RLS foydalanuvchi JWT'si bilan ishlashi uchun |
 
 ## OCHIQ SAVOLLAR
 

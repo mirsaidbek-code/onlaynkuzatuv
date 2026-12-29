@@ -49,6 +49,7 @@ Sokin, ko'zni charchatmaydigan va ishonchli akademik kuzatuv muhiti. Ranglar tej
 - Oldindan bashorat qilinadigan joylashuv: yuqori boshqaruv satri va yon panel dars davomida joyini o'zgartirmaydi.
 - Har ekranda bitta asosiy amal (`#1E3A5F` tugma); qolgan amallar ikkinchi darajali ko'rinishda.
 - Uzun tushuntirish o'rniga qisqa holat nomi, vaqt va raqamlar beriladi.
+- **Kirish ekrani (`/kirish`):** markazlashtirilgan `420px` kenglikdagi `#FFFFFF` karta (`1px solid #E5E7EB`, `8px` radius), `#F8F9FA` fon, email/telefon + parol `Input` maydonlari va bitta asosiy `#1E3A5F` "Kirish" tugmasi; ochiq ro'yxatdan o'tish havolasi yo'q.
 
 ## Matn ohangi
 - Sokin, aniq va rasmiy-do'stona; murojaat: **siz**; qisqa jumlalar.

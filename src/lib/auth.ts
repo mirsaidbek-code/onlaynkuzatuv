@@ -1,0 +1,402 @@
+import crypto from "crypto";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Oqituvchi } from "./types";
+import { getSupabaseServerClient, isSupabaseConfigured } from "./supabase";
+
+export const COOKIE_ACCESS_TOKEN = "ok_access_token";
+export const COOKIE_REFRESH_TOKEN = "ok_refresh_token";
+export const COOKIE_DEMO_SESSION = "ok_demo_session";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+
+const DEMO_SECRET =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.LIVEKIT_API_SECRET ||
+  "onlayn-kuzatuv-local-demo-secret";
+
+export const SINOV_OQITUVCHILAR: Array<Oqituvchi & { parol: string }> = [
+  {
+    id: "demo-oqituvchi-1",
+    auth_user_id: "demo-auth-1",
+    ism: "Demo O'qituvchi",
+    email: "oqituvchi@onlaynkuzatuv.uz",
+    telefon: "+998901234567",
+    rol: "oqituvchi",
+    faol: true,
+    yaratilgan_vaqt: "2026-12-26T08:00:00.000Z",
+    parol: "demo1234",
+  },
+  {
+    id: "demo-oqituvchi-2",
+    auth_user_id: "demo-auth-2",
+    ism: "Ikkinchi O'qituvchi",
+    email: "oqituvchi2@onlaynkuzatuv.uz",
+    telefon: "+998907654321",
+    rol: "oqituvchi",
+    faol: true,
+    yaratilgan_vaqt: "2026-12-26T08:05:00.000Z",
+    parol: "demo1234",
+  },
+];
+
+export interface JoriySessiya {
+  oqituvchi: Oqituvchi;
+  accessToken: string | null;
+  refreshToken?: string | null;
+  manba: "supabase" | "sinov";
+}
+
+function demoTokenImzola(oqituvchiId: string): string {
+  const hmac = crypto
+    .createHmac("sha256", DEMO_SECRET)
+    .update(oqituvchiId)
+    .digest("hex");
+  return `${oqituvchiId}.${hmac}`;
+}
+
+function demoTokenTekshir(token: string): Oqituvchi | null {
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [id, sig] = parts;
+  const kutilgan = crypto
+    .createHmac("sha256", DEMO_SECRET)
+    .update(id)
+    .digest("hex");
+  if (sig.length !== kutilgan.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(kutilgan))) {
+    return null;
+  }
+  const topildi = SINOV_OQITUVCHILAR.find((o) => o.id === id && o.faol);
+  if (!topildi) return null;
+  const { parol: _parol, ...oqituvchi } = topildi;
+  void _parol;
+  return oqituvchi;
+}
+
+export function getSupabaseAnonClient(): SupabaseClient | null {
+  if (!isSupabaseConfigured()) return null;
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+export function getSupabaseUserClient(accessToken: string): SupabaseClient | null {
+  if (!isSupabaseConfigured() || !accessToken) return null;
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+  });
+}
+
+function telefonNormallashtir(qiymat: string): string {
+  const toza = qiymat.replace(/[\s\-()]/g, "");
+  if (toza.startsWith("+")) return toza;
+  if (toza.startsWith("998") && toza.length === 12) return `+${toza}`;
+  return toza;
+}
+
+async function supabaseOqituvchiTopish({
+  authUserId,
+  email,
+  telefon,
+}: {
+  authUserId: string;
+  email?: string | null;
+  telefon?: string | null;
+}): Promise<Oqituvchi | null> {
+  const adminClient = getSupabaseServerClient();
+  if (!adminClient) return null;
+
+  const { data: byAuth } = await adminClient
+    .from("oqituvchilar")
+    .select("id, auth_user_id, ism, email, telefon, rol, faol, yaratilgan_vaqt")
+    .eq("auth_user_id", authUserId)
+    .maybeSingle();
+
+  if (byAuth) {
+    return byAuth as Oqituvchi;
+  }
+
+  // Agar admin o'qituvchini email/telefon bilan oldindan qo'shgan bo'lsa, auth_user_id ni bog'laymiz
+  if (email) {
+    const { data: byEmail } = await adminClient
+      .from("oqituvchilar")
+      .select("id, auth_user_id, ism, email, telefon, rol, faol, yaratilgan_vaqt")
+      .eq("email", email.toLowerCase())
+      .maybeSingle();
+
+    if (byEmail) {
+      await adminClient
+        .from("oqituvchilar")
+        .update({ auth_user_id: authUserId })
+        .eq("id", byEmail.id);
+      return { ...(byEmail as Oqituvchi), auth_user_id: authUserId };
+    }
+  }
+
+  if (telefon) {
+    const normTel = telefonNormallashtir(telefon);
+    const { data: byTel } = await adminClient
+      .from("oqituvchilar")
+      .select("id, auth_user_id, ism, email, telefon, rol, faol, yaratilgan_vaqt")
+      .eq("telefon", normTel)
+      .maybeSingle();
+
+    if (byTel) {
+      await adminClient
+        .from("oqituvchilar")
+        .update({ auth_user_id: authUserId })
+        .eq("id", byTel.id);
+      return { ...(byTel as Oqituvchi), auth_user_id: authUserId };
+    }
+  }
+
+  return null;
+}
+
+export async function oqituvchiKirish({
+  login,
+  parol,
+}: {
+  login: string;
+  parol: string;
+}): Promise<
+  | {
+      ok: true;
+      sessiya: JoriySessiya;
+      demoToken?: string;
+    }
+  | {
+      ok: false;
+      xato: string;
+      status: number;
+    }
+> {
+  const tozaLogin = login.trim();
+  const emailmi = tozaLogin.includes("@");
+
+  if (isSupabaseConfigured()) {
+    const anon = getSupabaseAnonClient();
+    if (!anon) {
+      return {
+        ok: false,
+        xato: "Supabase autentifikatsiya xizmatiga ulanib bo'lmadi.",
+        status: 503,
+      };
+    }
+
+    const credentials = emailmi
+      ? { email: tozaLogin.toLowerCase(), password: parol }
+      : { phone: telefonNormallashtir(tozaLogin), password: parol };
+
+    const { data, error } = await anon.auth.signInWithPassword(credentials);
+
+    if (error || !data.session || !data.user) {
+      return {
+        ok: false,
+        xato: "Email/telefon yoki parol noto'g'ri.",
+        status: 401,
+      };
+    }
+
+    const oqituvchi = await supabaseOqituvchiTopish({
+      authUserId: data.user.id,
+      email: data.user.email,
+      telefon: data.user.phone,
+    });
+
+    if (!oqituvchi) {
+      return {
+        ok: false,
+        xato: "Sizning akkauntingiz o'qituvchilar ro'yxatida topilmadi. Administratorga murojaat qiling.",
+        status: 403,
+      };
+    }
+
+    if (!oqituvchi.faol) {
+      return {
+        ok: false,
+        xato: "Akkauntingiz vaqtincha bloklangan. Administratorga murojaat qiling.",
+        status: 403,
+      };
+    }
+
+    return {
+      ok: true,
+      sessiya: {
+        oqituvchi,
+        accessToken: data.session.access_token,
+        refreshToken: data.session.refresh_token,
+        manba: "supabase",
+      },
+    };
+  }
+
+  // Supabase sozlanmagan lokal sinov rejimi
+  const normTel = telefonNormallashtir(tozaLogin);
+  const topildi = SINOV_OQITUVCHILAR.find((o) => {
+    const loginMos = emailmi
+      ? o.email?.toLowerCase() === tozaLogin.toLowerCase()
+      : o.telefon === normTel;
+    return loginMos && o.parol === parol;
+  });
+
+  if (!topildi) {
+    return {
+      ok: false,
+      xato: "Email/telefon yoki parol noto'g'ri.",
+      status: 401,
+    };
+  }
+
+  if (!topildi.faol) {
+    return {
+      ok: false,
+      xato: "Akkauntingiz faol emas.",
+      status: 403,
+    };
+  }
+
+  const { parol: _parol, ...oqituvchi } = topildi;
+  void _parol;
+
+  return {
+    ok: true,
+    sessiya: {
+      oqituvchi,
+      accessToken: null,
+      manba: "sinov",
+    },
+    demoToken: demoTokenImzola(oqituvchi.id),
+  };
+}
+
+export async function getJoriySessiya(): Promise<JoriySessiya | null> {
+  const cookieStore = await cookies();
+
+  if (isSupabaseConfigured()) {
+    const accessToken = cookieStore.get(COOKIE_ACCESS_TOKEN)?.value;
+    const refreshToken = cookieStore.get(COOKIE_REFRESH_TOKEN)?.value;
+
+    if (!accessToken && !refreshToken) return null;
+
+    const anon = getSupabaseAnonClient();
+    if (!anon) return null;
+
+    let joriyAccess = accessToken ?? "";
+    let joriyUser: { id: string; email?: string; phone?: string } | null = null;
+
+    if (joriyAccess) {
+      const { data, error } = await anon.auth.getUser(joriyAccess);
+      if (!error && data.user) {
+        joriyUser = {
+          id: data.user.id,
+          email: data.user.email,
+          phone: data.user.phone,
+        };
+      }
+    }
+
+    if (!joriyUser && refreshToken) {
+      const { data, error } = await anon.auth.refreshSession({
+        refresh_token: refreshToken,
+      });
+      if (!error && data.session && data.user) {
+        joriyAccess = data.session.access_token;
+        joriyUser = {
+          id: data.user.id,
+          email: data.user.email,
+          phone: data.user.phone,
+        };
+      }
+    }
+
+    if (!joriyUser || !joriyAccess) return null;
+
+    const oqituvchi = await supabaseOqituvchiTopish({
+      authUserId: joriyUser.id,
+      email: joriyUser.email,
+      telefon: joriyUser.phone,
+    });
+
+    if (!oqituvchi || !oqituvchi.faol) return null;
+
+    return {
+      oqituvchi,
+      accessToken: joriyAccess,
+      manba: "supabase",
+    };
+  }
+
+  // Lokal sinov rejimi
+  const demoCookie = cookieStore.get(COOKIE_DEMO_SESSION)?.value;
+  if (!demoCookie) return null;
+
+  const oqituvchi = demoTokenTekshir(demoCookie);
+  if (!oqituvchi) return null;
+
+  return {
+    oqituvchi,
+    accessToken: null,
+    manba: "sinov",
+  };
+}
+
+export function sessiyaCookieQoyish(
+  response: NextResponse,
+  {
+    accessToken,
+    refreshToken,
+    demoToken,
+  }: {
+    accessToken?: string | null;
+    refreshToken?: string | null;
+    demoToken?: string | null;
+  }
+) {
+  const isProd = process.env.NODE_ENV === "production";
+  const baseOptions = {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: isProd,
+    path: "/",
+  };
+
+  if (accessToken) {
+    response.cookies.set(COOKIE_ACCESS_TOKEN, accessToken, {
+      ...baseOptions,
+      maxAge: 60 * 60 * 24 * 7, // 7 kun
+    });
+  }
+  if (refreshToken) {
+    response.cookies.set(COOKIE_REFRESH_TOKEN, refreshToken, {
+      ...baseOptions,
+      maxAge: 60 * 60 * 24 * 30, // 30 kun
+    });
+  }
+  if (demoToken) {
+    response.cookies.set(COOKIE_DEMO_SESSION, demoToken, {
+      ...baseOptions,
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  }
+}
+
+export function sessiyaCookieTozalash(response: NextResponse) {
+  const expired = {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: 0,
+  };
+  response.cookies.set(COOKIE_ACCESS_TOKEN, "", expired);
+  response.cookies.set(COOKIE_REFRESH_TOKEN, "", expired);
+  response.cookies.set(COOKIE_DEMO_SESSION, "", expired);
+}

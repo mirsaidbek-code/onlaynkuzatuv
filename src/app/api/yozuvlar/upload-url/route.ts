@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getJoriySessiya, getSupabaseUserClient } from "@/lib/auth";
 import {
   isR2Configured,
   yozuvKalitiYarat,
@@ -15,6 +16,14 @@ const RUXSAT_MIME = [
 
 export async function POST(request: Request) {
   try {
+    const sessiya = await getJoriySessiya();
+    if (!sessiya) {
+      return NextResponse.json(
+        { xato: "Tizimga kirish talab qilinadi." },
+        { status: 401 }
+      );
+    }
+
     const body = (await request.json()) as {
       xonaKod?: unknown;
       contentType?: unknown;
@@ -24,7 +33,9 @@ export async function POST(request: Request) {
     const xonaKod =
       typeof body.xonaKod === "string" ? body.xonaKod.trim().toLowerCase() : "";
     const xomContentType =
-      typeof body.contentType === "string" ? body.contentType.trim() : "video/webm";
+      typeof body.contentType === "string"
+        ? body.contentType.trim()
+        : "video/webm";
     const asosiyMime = xomContentType.split(";")[0].toLowerCase();
 
     if (!xonaKod) {
@@ -41,11 +52,19 @@ export async function POST(request: Request) {
       );
     }
 
-    const xona = await xonaniKodBoyichaOlish(xonaKod);
+    const supabaseClient = sessiya.accessToken
+      ? getSupabaseUserClient(sessiya.accessToken)
+      : null;
+
+    const xona = await xonaniKodBoyichaOlish(xonaKod, {
+      oqituvchiId: sessiya.oqituvchi.id,
+      supabaseClient,
+    });
+
     if (!xona) {
       return NextResponse.json(
-        { xato: "Xona topilmadi." },
-        { status: 404 }
+        { xato: "Xona topilmadi yoki sizga tegishli emas." },
+        { status: 403 }
       );
     }
 

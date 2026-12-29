@@ -6,10 +6,16 @@ import {
   isTrackReference,
   LiveKitRoom,
   useLocalParticipant,
+  useRemoteParticipants,
   useTracks,
   VideoTrack,
 } from "@livekit/components-react";
-import { Track, VideoPresets, type Participant } from "livekit-client";
+import {
+  RemoteTrackPublication,
+  Track,
+  VideoPresets,
+  type Participant,
+} from "livekit-client";
 import {
   Camera,
   CameraOff,
@@ -63,9 +69,38 @@ function OquvchiDarsIchki({
     isMicrophoneEnabled,
     isScreenShareEnabled,
   } = useLocalParticipant();
+  const remoteParticipants = useRemoteParticipants();
 
   const [ekranXato, setEkranXato] = useState<string | null>(null);
   const [kameraYuklanmoqda, setKameraYuklanmoqda] = useState(false);
+
+  // SFU darajasida izolyatsiya:
+  // 1) O'quvchi faqat o'qituvchining oqimlariga obuna bo'ladi (boshqa o'quvchilarnikiga emas)
+  // 2) O'quvchining o'z kamera/ekran/mikrofon oqimlari faqat o'qituvchiga ochiq bo'ladi
+  useEffect(() => {
+    const oqituvchilar = remoteParticipants.filter((p) => isOqituvchi(p));
+
+    localParticipant.setTrackSubscriptionPermissions(
+      false,
+      oqituvchilar.map((o) => ({
+        participantIdentity: o.identity,
+        allowAll: true,
+      }))
+    );
+
+    for (const participant of remoteParticipants) {
+      const ruxsat = isOqituvchi(participant);
+      for (const pub of participant.trackPublications.values()) {
+        if (pub instanceof RemoteTrackPublication) {
+          if (ruxsat && !pub.isSubscribed) {
+            pub.setSubscribed(true);
+          } else if (!ruxsat && pub.isSubscribed) {
+            pub.setSubscribed(false);
+          }
+        }
+      }
+    }
+  }, [localParticipant, remoteParticipants]);
 
   const barchaVideo = useTracks(
     [
@@ -382,7 +417,9 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
     }
 
     if (!rozilik) {
-      setXato("Davom etish uchun kuzatuv va video yozuvga rozilik bering.");
+      setXato(
+        "Davom etish uchun \"Kamera, ekran kuzatiladi va video yoziladi\" rozilik katakchasini belgilang."
+      );
       return;
     }
 
@@ -395,6 +432,8 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
           kod: xona.kod,
           ism: ism.trim(),
           rol: "oquvchi",
+          rozilik: true,
+          qurilmaTuri: ekranQollabQuvvatlanadi ? "noutbuk" : "telefon",
         }),
       });
 
@@ -423,6 +462,7 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
         token={ulanish.token}
         serverUrl={ulanish.url}
         connect={true}
+        connectOptions={{ autoSubscribe: false }}
         video={true}
         audio={true}
         options={{
@@ -518,16 +558,18 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-[#111827]">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-[8px] border border-[#E5E7EB] bg-white p-3 text-[13px] text-[#111827]">
               <input
                 type="checkbox"
                 checked={rozilik}
                 onChange={(e) => setRozilik(e.target.checked)}
+                required
                 className="mt-0.5 h-4 w-4 rounded border-[#E5E7EB] accent-[#1E3A5F]"
               />
               <span>
-                Dars/imtihon davomida kamera, ekran kuzatuvi va video yozuvga
-                rozilik beraman. Tasvirlar faqat o&apos;qituvchiga ko&apos;rinadi.
+                <strong>Kamera, ekran kuzatiladi va video yoziladi</strong> —
+                rozilik beraman. Tasvirlar faqat o&apos;qituvchiga
+                ko&apos;rinadi.
               </span>
             </label>
 
@@ -537,7 +579,11 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
               </div>
             )}
 
-            <Button type="submit" className="w-full" disabled={yuklanmoqda}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={yuklanmoqda || !rozilik}
+            >
               {yuklanmoqda && <Loader2 className="h-4 w-4 animate-spin" />}
               Xonaga kirish
             </Button>

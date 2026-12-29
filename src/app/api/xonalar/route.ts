@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getJoriySessiya, getSupabaseUserClient } from "@/lib/auth";
 import {
   xonalarRoyxatiniOlish,
   yangiXonaYaratish,
@@ -7,7 +8,22 @@ import type { XonaTuri } from "@/lib/types";
 
 export async function GET() {
   try {
-    const natija = await xonalarRoyxatiniOlish();
+    const sessiya = await getJoriySessiya();
+    if (!sessiya) {
+      return NextResponse.json(
+        { xato: "Tizimga kirish talab qilinadi." },
+        { status: 401 }
+      );
+    }
+
+    const supabaseClient = sessiya.accessToken
+      ? getSupabaseUserClient(sessiya.accessToken)
+      : null;
+
+    const natija = await xonalarRoyxatiniOlish({
+      oqituvchiId: sessiya.oqituvchi.id,
+      supabaseClient,
+    });
     return NextResponse.json(natija);
   } catch (err) {
     console.error("GET /api/xonalar xatosi:", err);
@@ -20,13 +36,26 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const sessiya = await getJoriySessiya();
+    if (!sessiya) {
+      return NextResponse.json(
+        { xato: "Tizimga kirish talab qilinadi." },
+        { status: 401 }
+      );
+    }
+
     const body = (await request.json()) as {
       nomi?: unknown;
       turi?: unknown;
     };
 
     const nomi = typeof body.nomi === "string" ? body.nomi.trim() : "";
-    const turi = body.turi === "imtihon" ? "imtihon" : body.turi === "dars" ? "dars" : null;
+    const turi =
+      body.turi === "imtihon"
+        ? "imtihon"
+        : body.turi === "dars"
+          ? "dars"
+          : null;
 
     if (nomi.length < 2) {
       return NextResponse.json(
@@ -42,7 +71,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const { xona, manba } = await yangiXonaYaratish(nomi, turi as XonaTuri);
+    const supabaseClient = sessiya.accessToken
+      ? getSupabaseUserClient(sessiya.accessToken)
+      : null;
+
+    const { xona, manba } = await yangiXonaYaratish(nomi, turi as XonaTuri, {
+      oqituvchiId: sessiya.oqituvchi.id,
+      supabaseClient,
+    });
 
     return NextResponse.json(
       {

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import { KuzatuvPaneli } from "@/components/kuzatuv-paneli";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getJoriySessiya, getSupabaseUserClient } from "@/lib/auth";
 import { xonaniKodBoyichaOlish } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +15,19 @@ interface PanelPageProps {
 
 export default async function OqituvchiPanelPage({ params }: PanelPageProps) {
   const { kod } = await params;
-  const xona = await xonaniKodBoyichaOlish(kod);
+  const sessiya = await getJoriySessiya();
+  if (!sessiya) {
+    redirect(`/kirish?keyingi=${encodeURIComponent(`/panel/${kod}`)}`);
+  }
+
+  const supabaseClient = sessiya.accessToken
+    ? getSupabaseUserClient(sessiya.accessToken)
+    : null;
+
+  const xona = await xonaniKodBoyichaOlish(kod, {
+    oqituvchiId: sessiya.oqituvchi.id,
+    supabaseClient,
+  });
 
   if (!xona) {
     return (
@@ -24,10 +38,10 @@ export default async function OqituvchiPanelPage({ params }: PanelPageProps) {
               <AlertCircle className="h-6 w-6" />
             </div>
             <h1 className="font-heading text-[20px] font-semibold text-[#111827]">
-              Xona topilmadi
+              Xona topilmadi yoki ruxsat yo&apos;q
             </h1>
             <p className="mt-2 text-[14px] text-[#4B5563]">
-              Bu kodga mos dars yoki imtihon xonasi mavjud emas.
+              Bu xona mavjud emas yoki boshqa o&apos;qituvchiga tegishli.
             </p>
             <Button asChild className="mt-6">
               <Link href="/">Xonalar ro&apos;yxatiga qaytish</Link>

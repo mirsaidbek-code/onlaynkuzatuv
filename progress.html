@@ -13,7 +13,7 @@
   h1{font-size:34px;line-height:1.15;margin:0}
   .holat{color:var(--soft);margin:8px 0 0;font-size:18px}
   .hero{display:flex;gap:32px;align-items:center;margin:32px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
-  .ring{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 126deg,var(--line) 0)}
+  .ring{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 187.20000000000002deg,var(--line) 0)}
   .ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:30px;font-weight:800}
   .hero-son{font-size:20px;margin:0}
   .hero-son b{font-size:28px}
@@ -55,13 +55,13 @@
 <main>
   <p class="eyebrow">Loyiha progressi</p>
   <h1>Onlayn Kuzatuv</h1>
-  <p class="holat">Hozir: SPRINT 3 — auth</p>
+  <p class="holat">Hozir: SPRINT 4 — chuqurlik</p>
 
   <div class="hero">
-    <div class="ring" role="img" aria-label="35 foiz bajarildi"><div>35%</div></div>
+    <div class="ring" role="img" aria-label="52 foiz bajarildi"><div>52%</div></div>
     <div>
-      <p class="hero-son"><b>11</b> / 31 task bajarildi</p>
-      <p class="kichik">2 / 6 sprint yakunlangan</p>
+      <p class="hero-son"><b>16</b> / 31 task bajarildi</p>
+      <p class="kichik">3 / 6 sprint yakunlangan</p>
     </div>
   </div>
 
@@ -91,23 +91,23 @@
         </summary>
         <ul class="tasks"><li class="ok"><span class="box">✓</span><span>Supabase'da qolgan jadvallarni (<code>oqituvchilar</code>, <code>ishtirokchilar</code>, <code>hodisalar</code>, <code>yozuvlar</code>) migratsiya bilan qo'shish va <code>xonalar</code> bilan bog'lash (S1 yozuvlari omon qolsin)</span></li><li class="ok"><span class="box">✓</span><span>O'qituvchi panelida brauzer <code>MediaRecorder</code> API orqali dars panjarasini bitta video qilib yozishni boshlash va to'xtatish tugmasini qo'shish</span></li><li class="ok"><span class="box">✓</span><span>Cloudflare R2'ga video yuklash va yuklab olish uchun imzolangan havola (presigned URL) API yo'llari (<code>POST /api/yozuvlar/upload-url</code>, <code>GET /api/yozuvlar/[id]/download</code>)</span></li><li class="ok"><span class="box">✓</span><span>Dars tugagach yozilgan videoni R2'ga yuklash va <code>yozuvlar</code> jadvaliga 30 kunlik amal qilish muddati bilan saqlash</span></li><li class="ok"><span class="box">✓</span><span>Yakunlangan darslar va videolar ro'yxati sahifasi — sana va xona nomi bo'yicha qidiruv, filtr hamda videoni yuklab olish tugmasi</span></li></ul>
       </details>
-      <details class="sprint joriy" open>
+      <details class="sprint tugadi">
         <summary>
           <div class="sp-top">
             <span class="sp-nom">SPRINT 3 — auth</span>
-            <span class="pill joriy">Hozirgi</span>
+            <span class="pill tugadi">Tugadi</span>
           </div>
           <p class="sp-maqsad">O'qituvchi email/telefon bilan tizimga kirsin, o'quvchi esa rozilik va ismi bilan kirsin, har o'qituvchi faqat o'z xonalari va videolarini ko'rsin.</p>
-          <div class="bar"><div class="fill" style="width:0%"></div></div>
-          <p class="sp-son">0 / 5 task · 0%</p>
+          <div class="bar"><div class="fill" style="width:100%"></div></div>
+          <p class="sp-son">5 / 5 task · 100%</p>
         </summary>
-        <ul class="tasks"><li class=""><span class="box"></span><span>Supabase Auth orqali o'qituvchi kirish sahifasini (<code>/kirish</code>) va sessiya saqlanishini sozlash (ochiq ro'yxatdan o'tish yopiq — o'qituvchini admin qo'shadi)</span></li><li class=""><span class="box"></span><span>Supabase RLS (Row Level Security) qoidalarini yoqish — o'qituvchi faqat o'zi yaratgan xonalar, hodisalar jurnali va video yozuvlarni ko'ra olsin</span></li><li class=""><span class="box"></span><span>Himoyalangan sahifalar va API yo'llarini (xona yaratish, o'qituvchi paneli, video yuklab olish) auth middleware bilan yopish</span></li><li class=""><span class="box"></span><span>O'quvchi kirish oynasiga &quot;Kamera, ekran kuzatiladi va video yoziladi&quot; rozilik katakchasini majburiy qilish va rozilik vaqtini <code>ishtirokchilar</code> jadvaliga yozish</span></li><li class=""><span class="box"></span><span>LiveKit token API'sida rol tekshiruvini qo'shish — o'quvchi tokeni faqat o'qituvchi oqimini ko'ra olsin, boshqa o'quvchilarning oqimini ololmasin</span></li></ul>
+        <ul class="tasks"><li class="ok"><span class="box">✓</span><span>Supabase Auth orqali o'qituvchi kirish sahifasini (<code>/kirish</code>) va sessiya saqlanishini sozlash (ochiq ro'yxatdan o'tish yopiq — o'qituvchini admin qo'shadi)</span></li><li class="ok"><span class="box">✓</span><span>Supabase RLS (Row Level Security) qoidalarini yoqish — o'qituvchi faqat o'zi yaratgan xonalar, hodisalar jurnali va video yozuvlarni ko'ra olsin</span></li><li class="ok"><span class="box">✓</span><span>Himoyalangan sahifalar va API yo'llarini (xona yaratish, o'qituvchi paneli, video yuklab olish) auth middleware bilan yopish</span></li><li class="ok"><span class="box">✓</span><span>O'quvchi kirish oynasiga &quot;Kamera, ekran kuzatiladi va video yoziladi&quot; rozilik katakchasini majburiy qilish va rozilik vaqtini <code>ishtirokchilar</code> jadvaliga yozish</span></li><li class="ok"><span class="box">✓</span><span>LiveKit token API'sida rol tekshiruvini qo'shish — o'quvchi tokeni faqat o'qituvchi oqimini ko'ra olsin, boshqa o'quvchilarning oqimini ololmasin</span></li></ul>
       </details>
-      <details class="sprint kutmoqda">
+      <details class="sprint joriy" open>
         <summary>
           <div class="sp-top">
             <span class="sp-nom">SPRINT 4 — chuqurlik</span>
-            <span class="pill kutmoqda">Kutmoqda</span>
+            <span class="pill joriy">Hozirgi</span>
           </div>
           <p class="sp-maqsad">Kutish ro'yxati, qoidabuzarlik ogohlantirishlari, hodisalar jurnali, sust internetga moslashuv va noutbuk/telefon holatlarini haqiqiy dars sharoitida chidamli qilish.</p>
           <div class="bar"><div class="fill" style="width:0%"></div></div>
@@ -140,7 +140,7 @@
         <ul class="tasks"><li class=""><span class="box"></span><span>Loyihani Vercel'ga deploy qilish, barcha ishlab chiqarish (production) muhit o'zgaruvchilari va HTTPS domenini sozlash</span></li><li class=""><span class="box"></span><span>30 kundan oshgan video yozuvlarni Cloudflare R2'dan o'chirib, bazada <code>muddati_otdi</code> holatiga o'tkazadigan kundalik avtomatik vazifa (Vercel Cron)</span></li><li class=""><span class="box"></span><span>Xatolar monitoringi va asosiy diagnostika (LiveKit ulanish xatolari, video yuklash xatolari) hamda Supabase baza zaxira nusxasi sozlamasini tekshirish</span></li><li class=""><span class="box"></span><span>5-15 nafar ishtirokchi (noutbuk va telefon aralash) bilan real sharoitda sinov darsi o'tkazish — sust internet, video yozuv va LiveKit/R2 bepul limitlarini tekshirish</span></li><li class=""><span class="box"></span><span>Birinchi o'quv markazi o'qituvchilarini <code>/admin</code> orqali qo'shib, qisqa foydalanish yo'riqnomasini tayyorlash</span></li></ul>
       </details></div>
   
-  <section class="panel"><h2>Oxirgi hisobotlar</h2><ul class="log"><li><span class="log-s">S2</span>2026-12-28: S2 barcha 5 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/002_toliq_model.sql, src/lib/r2.ts, src/hooks/use-dars-yozuv.ts, src/app/api/yozuvlar/, src/app/arxiv/page.tsx)</li><li><span class="log-s">S1</span>2026-12-26: S1 barcha 6 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/001_xonalar.sql, src/app/api/xonalar/route.ts, src/app/api/livekit/token/route.ts, src/components/oquvchi-xona.tsx, src/components/kuzatuv-paneli.tsx)</li></ul></section>
+  <section class="panel"><h2>Oxirgi hisobotlar</h2><ul class="log"><li><span class="log-s">S3</span>2026-12-29: S3 barcha 5 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (src/app/kirish/page.tsx, src/lib/auth.ts, src/middleware.ts, supabase/migrations/003_auth_rls.sql, src/app/api/livekit/token/route.ts, src/components/oquvchi-xona.tsx)</li><li><span class="log-s">S2</span>2026-12-28: S2 barcha 5 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/002_toliq_model.sql, src/lib/r2.ts, src/hooks/use-dars-yozuv.ts, src/app/api/yozuvlar/, src/app/arxiv/page.tsx)</li><li><span class="log-s">S1</span>2026-12-26: S1 barcha 6 ta task bajarildi va <code>npm run build</code> xatosiz o'tdi (supabase/migrations/001_xonalar.sql, src/app/api/xonalar/route.ts, src/app/api/livekit/token/route.ts, src/components/oquvchi-xona.tsx, src/components/kuzatuv-paneli.tsx)</li></ul></section>
 
   <footer>Bu sahifa sprints/ fayllaridan avtomatik yasaladi — qo'lda tahrirlamang. projectbuilder plugin</footer>
 </main>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getJoriySessiya, getSupabaseUserClient } from "@/lib/auth";
 import { isR2Configured, yuklabOlishHavolasiYarat } from "@/lib/r2";
 import { yozuvniIdBoyichaOlish } from "@/lib/supabase";
 
@@ -7,12 +8,27 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const sessiya = await getJoriySessiya();
+    if (!sessiya) {
+      return NextResponse.json(
+        { xato: "Tizimga kirish talab qilinadi." },
+        { status: 401 }
+      );
+    }
+
     const { id } = await context.params;
-    const yozuv = await yozuvniIdBoyichaOlish(id);
+    const supabaseClient = sessiya.accessToken
+      ? getSupabaseUserClient(sessiya.accessToken)
+      : null;
+
+    const yozuv = await yozuvniIdBoyichaOlish(id, {
+      oqituvchiId: sessiya.oqituvchi.id,
+      supabaseClient,
+    });
 
     if (!yozuv) {
       return NextResponse.json(
-        { xato: "Video yozuv topilmadi." },
+        { xato: "Video yozuv topilmadi yoki sizga tegishli emas." },
         { status: 404 }
       );
     }

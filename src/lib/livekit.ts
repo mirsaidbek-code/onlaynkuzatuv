@@ -49,14 +49,30 @@ export async function liveKitTokenYarat({
     ttl: "4h",
   });
 
-  at.addGrant({
-    roomJoin: true,
-    room: xonaKodi,
-    canPublish: true,
-    canSubscribe: true,
-    canPublishData: true,
-    roomAdmin: rol === "oqituvchi",
-  });
+  if (rol === "oqituvchi") {
+    at.addGrant({
+      roomJoin: true,
+      room: xonaKodi,
+      canPublish: true,
+      canSubscribe: true,
+      canPublishData: true,
+      canUpdateOwnMetadata: true,
+      roomAdmin: true,
+    });
+  } else {
+    // O'quvchi admin emas, o'z metadata/rolini o'zgartira olmaydi;
+    // SFU darajasida faqat o'qituvchi oqimiga obuna bo'lish cheklovi bilan ishlaydi.
+    at.addGrant({
+      roomJoin: true,
+      room: xonaKodi,
+      canPublish: true,
+      canSubscribe: true,
+      canPublishData: true,
+      canUpdateOwnMetadata: false,
+      roomAdmin: false,
+      hidden: false,
+    });
+  }
 
   const token = await at.toJwt();
   return { token, identity, url };

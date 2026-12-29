@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Plus, ShieldCheck } from "lucide-react";
+import { ChiqishTugma } from "@/components/chiqish-tugma";
 import { Button } from "@/components/ui/button";
 
 interface TopNavProps {
   faol?: "xonalar" | "arxiv" | "yangi-xona";
+  oqituvchiIsm?: string;
 }
 
-export function TopNav({ faol = "xonalar" }: TopNavProps) {
+export function TopNav({ faol = "xonalar", oqituvchiIsm }: TopNavProps) {
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-[#E5E7EB] bg-white">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-4 sm:px-6">
@@ -45,12 +47,20 @@ export function TopNav({ faol = "xonalar" }: TopNavProps) {
           </nav>
         </div>
 
-        <Button asChild size="sm">
-          <Link href="/yangi-xona">
-            <Plus className="h-4 w-4" />
-            Yangi xona
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          {oqituvchiIsm && (
+            <span className="hidden text-[13px] font-medium text-[#4B5563] md:inline">
+              {oqituvchiIsm}
+            </span>
+          )}
+          <Button asChild size="sm">
+            <Link href="/yangi-xona">
+              <Plus className="h-4 w-4" />
+              Yangi xona
+            </Link>
+          </Button>
+          <ChiqishTugma />
+        </div>
       </div>
     </header>
   );

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getJoriySessiya, getSupabaseUserClient } from "@/lib/auth";
 import {
   yangiYozuvSaqlash,
   yozuvlarRoyxatiniOlish,
@@ -7,6 +8,14 @@ import type { XonaTuri } from "@/lib/types";
 
 export async function GET(request: Request) {
   try {
+    const sessiya = await getJoriySessiya();
+    if (!sessiya) {
+      return NextResponse.json(
+        { xato: "Tizimga kirish talab qilinadi." },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const qidiruv = searchParams.get("qidiruv") ?? undefined;
     const sanaDan = searchParams.get("sanaDan") ?? undefined;
@@ -15,12 +24,22 @@ export async function GET(request: Request) {
     const turi: XonaTuri | "barchasi" | undefined =
       rawTuri === "dars" || rawTuri === "imtihon" ? rawTuri : "barchasi";
 
-    const natija = await yozuvlarRoyxatiniOlish({
-      qidiruv,
-      sanaDan,
-      sanaGacha,
-      turi,
-    });
+    const supabaseClient = sessiya.accessToken
+      ? getSupabaseUserClient(sessiya.accessToken)
+      : null;
+
+    const natija = await yozuvlarRoyxatiniOlish(
+      {
+        oqituvchiId: sessiya.oqituvchi.id,
+        supabaseClient,
+      },
+      {
+        qidiruv,
+        sanaDan,
+        sanaGacha,
+        turi,
+      }
+    );
 
     return NextResponse.json(natija);
   } catch (err) {
@@ -34,6 +53,14 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const sessiya = await getJoriySessiya();
+    if (!sessiya) {
+      return NextResponse.json(
+        { xato: "Tizimga kirish talab qilinadi." },
+        { status: 401 }
+      );
+    }
+
     const body = (await request.json()) as {
       xonaKod?: unknown;
       faylKaliti?: unknown;
@@ -65,25 +92,38 @@ export async function POST(request: Request) {
 
     if (!xonaKod || !faylKaliti || !faylNomi) {
       return NextResponse.json(
-        { xato: "Yozuv ma'lumotlari to'liq emas (xonaKod, faylKaliti, faylNomi)." },
+        {
+          xato: "Yozuv ma'lumotlari to'liq emas (xonaKod, faylKaliti, faylNomi).",
+        },
         { status: 400 }
       );
     }
 
-    const { yozuv, manba } = await yangiYozuvSaqlash({
-      xona_kod: xonaKod,
-      fayl_kaliti: faylKaliti,
-      fayl_nomi: faylNomi,
-      hajm_bayt: hajmBayt,
-      davomiylik_soniya: davomiylikSoniya,
-      mime_turi: mimeTuri,
-    });
+    const supabaseClient = sessiya.accessToken
+      ? getSupabaseUserClient(sessiya.accessToken)
+      : null;
+
+    const { yozuv, manba } = await yangiYozuvSaqlash(
+      {
+        xona_kod: xonaKod,
+        fayl_kaliti: faylKaliti,
+        fayl_nomi: faylNomi,
+        hajm_bayt: hajmBayt,
+        davomiylik_soniya: davomiylikSoniya,
+        mime_turi: mimeTuri,
+      },
+      {
+        oqituvchiId: sessiya.oqituvchi.id,
+        supabaseClient,
+      }
+    );
 
     return NextResponse.json({ yozuv, manba }, { status: 201 });
   } catch (err) {
     console.error("POST /api/yozuvlar xatosi:", err);
     const xabar =
       err instanceof Error ? err.message : "Yozuvni saqlashda xato yuz berdi.";
-    return NextResponse.json({ xato: xabar }, { status: 500 });
+    const status = xabar.includes("tegishli emas") ? 403 : 500;
+    return NextResponse.json({ xato: xabar }, { status });
   }
 }
