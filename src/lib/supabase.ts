@@ -22,6 +22,7 @@ const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
 export const YOZUV_SAQLASH_KUNLARI = 30;
 export const COOKIE_DEMO_XONALAR = "ok_demo_xonalar";
+export const COOKIE_DEMO_ISHTIROKCHILAR = "ok_demo_ishtirokchilar";
 
 export const YOPILGAN_XONA_HOLATLARI: readonly XonaHolat[] = [
   "yakunlandi",
@@ -217,6 +218,39 @@ function getSinovIshtirokchilar(): Ishtirokchi[] {
     globalForSeed.__sinovIshtirokchilar = [];
   }
   return globalForSeed.__sinovIshtirokchilar;
+}
+
+export async function getCookieDemoIshtirokchilar(): Promise<Ishtirokchi[]> {
+  try {
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(COOKIE_DEMO_ISHTIROKCHILAR)?.value;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (i): i is Ishtirokchi =>
+        Boolean(i) &&
+        typeof i === "object" &&
+        typeof (i as Ishtirokchi).id === "string" &&
+        typeof (i as Ishtirokchi).xona_id === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+async function getBarchaSinovIshtirokchilar(): Promise<Ishtirokchi[]> {
+  const cookieList = await getCookieDemoIshtirokchilar();
+  const memList = getSinovIshtirokchilar();
+  const korilgan = new Set<string>();
+  const natija: Ishtirokchi[] = [];
+  for (const item of [...cookieList, ...memList]) {
+    if (!korilgan.has(item.id)) {
+      korilgan.add(item.id);
+      natija.push(item);
+    }
+  }
+  return natija;
 }
 
 function getSinovHodisalar(): Hodisa[] {
@@ -617,11 +651,13 @@ export interface YangiIshtirokchiInput {
   rozilik_berdi: boolean;
   rozilik_vaqti: string;
   qurilma_turi: "noutbuk" | "telefon";
+  holat?: IshtirokchiHolat;
 }
 
 export async function ishtirokchiQoshish(
   input: YangiIshtirokchiInput
 ): Promise<{ ishtirokchi: Ishtirokchi; manba: "supabase" | "sinov" }> {
+  const boshlangichHolat: IshtirokchiHolat = input.holat ?? "qabul_qilindi";
   const client = getSupabaseServerClient();
   if (client) {
     const { data, error } = await client
@@ -632,7 +668,7 @@ export async function ishtirokchiQoshish(
         livekit_identity: input.livekit_identity,
         rozilik_berdi: input.rozilik_berdi,
         rozilik_vaqti: input.rozilik_vaqti,
-        holat: "kutishda",
+        holat: boshlangichHolat,
         qurilma_turi: input.qurilma_turi,
       })
       .select(
@@ -653,7 +689,7 @@ export async function ishtirokchiQoshish(
     livekit_identity: input.livekit_identity,
     rozilik_berdi: input.rozilik_berdi,
     rozilik_vaqti: input.rozilik_vaqti,
-    holat: "kutishda",
+    holat: boshlangichHolat,
     qurilma_turi: input.qurilma_turi,
     kirgan_vaqt: new Date().toISOString(),
     chiqqan_vaqt: null,
@@ -682,7 +718,8 @@ export async function ishtirokchilarRoyxatiniOlish(
     console.error("Supabase ishtirokchilarni olishda xato:", error?.message);
   }
 
-  return getSinovIshtirokchilar().filter((i) => i.xona_id === xonaId);
+  const barcha = await getBarchaSinovIshtirokchilar();
+  return barcha.filter((i) => i.xona_id === xonaId);
 }
 
 export async function ishtirokchiniIdBoyichaOlish(
@@ -705,9 +742,8 @@ export async function ishtirokchiniIdBoyichaOlish(
     return null;
   }
 
-  return (
-    getSinovIshtirokchilar().find((i) => i.id === ishtirokchiId) ?? null
-  );
+  const barcha = await getBarchaSinovIshtirokchilar();
+  return barcha.find((i) => i.id === ishtirokchiId) ?? null;
 }
 
 export async function ishtirokchiHolatiniYangilash(

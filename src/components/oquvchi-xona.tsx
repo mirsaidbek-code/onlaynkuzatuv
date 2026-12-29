@@ -809,12 +809,12 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
       );
 
       const data = (await javob.json()) as {
-        ishtirokchi?: { id: string; ism: string };
+        ishtirokchi?: { id: string; ism: string; holat?: IshtirokchiHolat };
         xato?: string;
       };
 
       if (!javob.ok || !data.ishtirokchi) {
-        setXato(data.xato ?? "Kutish ro'yxatiga qo'shilib bo'lmadi.");
+        setXato(data.xato ?? "Xonaga kirishda xato yuz berdi.");
         return;
       }
 
@@ -827,7 +827,12 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
       } catch {
         // Ignore storage errors
       }
-      setBosqich("kutishda");
+
+      if (data.ishtirokchi.holat === "kutishda") {
+        setBosqich("kutishda");
+      } else {
+        await liveKitTokenOl(data.ishtirokchi.id);
+      }
     } catch {
       setXato("Tarmoq xatosi. Internet aloqasini tekshirib, qayta urinib ko'ring.");
     } finally {
@@ -1061,8 +1066,8 @@ export function OquvchiXona({ xona }: OquvchiXonaProps) {
             {xona.nomi}
           </CardTitle>
           <p className="text-[13px] text-[#4B5563]">
-            Ro&apos;yxatdan o&apos;tish shart emas — ismingizni yozing va
-            o&apos;qituvchi tasdig&apos;ini kuting.
+            Ro&apos;yxatdan o&apos;tish shart emas — ismingizni yozing, rozilik
+            bering va darsga kiring.
           </p>
         </CardHeader>
 

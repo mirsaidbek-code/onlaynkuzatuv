@@ -25,6 +25,7 @@ Loyiha bo'yicha qabul qilingan barcha mahsulot va texnik qarorlar jurnali.
 | 2026-12-28 | **Cloudflare R2 imzolash:** tashqi AWS SDK o'rniga Node `crypto` bilan AWS SigV4 presigned URL | Bog'liqliklarni kamaytirish, build hajmini kichik tutish va R2 PUT/GET havolalarini yengil yaratish |
 | 2026-12-29 | **O'qituvchi kirish ekrani (`/kirish`) va HttpOnly cookie sessiya:** `DESIGN.md` tokenlari bilan markazlashtirilgan kirish kartasi; Supabase Auth tokenlari `HttpOnly` cookie'da saqlanadi | Ochiq ro'yxatdan o'tish yopiq, middleware va Server Component'lar sessiyani xavfsiz tekshirishi hamda Supabase RLS foydalanuvchi JWT'si bilan ishlashi uchun |
 | 2026-12-29 | **Texnik admin paneli (`/admin`):** `DESIGN.md` tokenlari asosida 3 ta statistika kartasi + 2 ustunli o'qituvchi qo'shish va boshqarish paneli; Supabase Auth Admin API + `oqituvchilar` jadvaliga bir vaqtda yozish | Tizim egasi kod yozmasdan o'qituvchilarni qo'shishi, bloklashi, parolini tiklashi va haftalik sessiyalarni kuzatishi uchun |
+| 2026-12-29 | **O'quvchi to'g'ridan-to'g'ri xonaga kiradi:** ism va rozilik yuborilganda `qabul_qilindi` holati bilan darhol xonaga ulanadi (kutish tasdig'i talab qilinmaydi) | Foydalanuvchi talabi: ism kiritilgandan keyin o'quvchi kutib qolmasdan darhol darsga kirib ketishi uchun |
 
 ## OCHIQ SAVOLLAR
 

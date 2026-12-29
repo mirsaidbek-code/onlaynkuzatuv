@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getJoriySessiya, getSupabaseUserClient } from "@/lib/auth";
 import {
+  COOKIE_DEMO_ISHTIROKCHILAR,
+  getCookieDemoIshtirokchilar,
   ishtirokchilarRoyxatiniOlish,
   ishtirokchiQoshish,
   xonaHolatiniYangilash,
@@ -105,22 +107,45 @@ export async function POST(
     const livekitIdentity = `oquvchi-${suffix}`;
     const rozilikVaqti = new Date().toISOString();
 
-    const { ishtirokchi } = await ishtirokchiQoshish({
+    const { ishtirokchi, manba } = await ishtirokchiQoshish({
       xona_id: xona.id,
       ism,
       livekit_identity: livekitIdentity,
       rozilik_berdi: true,
       rozilik_vaqti: rozilikVaqti,
       qurilma_turi: qurilmaTuri,
+      holat: "qabul_qilindi",
     });
 
-    return NextResponse.json(
+    const javob = NextResponse.json(
       {
         ishtirokchi,
         xonaHolat: xona.holat === "yaratildi" ? "kutilmoqda" : xona.holat,
       },
       { status: 201 }
     );
+
+    if (manba === "sinov") {
+      const avvalgi = await getCookieDemoIshtirokchilar();
+      const yangilangan = [
+        ishtirokchi,
+        ...avvalgi.filter((item) => item.id !== ishtirokchi.id),
+      ].slice(0, 10);
+
+      javob.cookies.set(
+        COOKIE_DEMO_ISHTIROKCHILAR,
+        JSON.stringify(yangilangan),
+        {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 60 * 60 * 12,
+        }
+      );
+    }
+
+    return javob;
   } catch (err) {
     console.error("POST /api/xonalar/[kod]/ishtirokchilar xatosi:", err);
     return NextResponse.json(
