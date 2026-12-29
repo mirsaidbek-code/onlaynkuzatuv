@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
   AdminStatistika,
@@ -20,6 +21,7 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
 export const YOZUV_SAQLASH_KUNLARI = 30;
+export const COOKIE_DEMO_XONALAR = "ok_demo_xonalar";
 
 export const YOPILGAN_XONA_HOLATLARI: readonly XonaHolat[] = [
   "yakunlandi",
@@ -146,6 +148,42 @@ function getSinovXonalar(): Xona[] {
   return globalForSeed.__sinovXonalar;
 }
 
+export async function getCookieDemoXonalar(): Promise<Xona[]> {
+  try {
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(COOKIE_DEMO_XONALAR)?.value;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (x): x is Xona =>
+        Boolean(x) &&
+        typeof x === "object" &&
+        typeof (x as Xona).id === "string" &&
+        typeof (x as Xona).kod === "string" &&
+        typeof (x as Xona).nomi === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+async function getBarchaSinovXonalar(): Promise<Xona[]> {
+  const cookieXonalar = await getCookieDemoXonalar();
+  const seedXonalar = getSinovXonalar();
+  const korilganKodlar = new Set<string>();
+  const natija: Xona[] = [];
+
+  for (const x of [...cookieXonalar, ...seedXonalar]) {
+    const kod = x.kod.toLowerCase();
+    if (!korilganKodlar.has(kod)) {
+      korilganKodlar.add(kod);
+      natija.push(x);
+    }
+  }
+  return natija;
+}
+
 function getSinovYozuvlar(): YozuvXonaBilan[] {
   if (!globalForSeed.__sinovYozuvlar) {
     const yaratilgan = new Date("2026-12-25T16:15:00.000Z");
@@ -207,8 +245,9 @@ export async function xonalarRoyxatiniOlish(
     }
     console.error("Supabase xonalarni olishda xato:", error?.message);
   }
+  const barchaSinov = await getBarchaSinovXonalar();
   return {
-    xonalar: getSinovXonalar().filter(
+    xonalar: barchaSinov.filter(
       (x) => x.oqituvchi_id === kontekst.oqituvchiId
     ),
     manba: "sinov",
@@ -244,8 +283,9 @@ export async function xonaniKodBoyichaOlish(
       return null;
     }
   }
+  const barchaSinov = await getBarchaSinovXonalar();
   const topildi =
-    getSinovXonalar().find((x) => x.kod.toLowerCase() === tozaKod) ?? null;
+    barchaSinov.find((x) => x.kod.toLowerCase() === tozaKod) ?? null;
   if (!topildi) return null;
   if (kontekst?.oqituvchiId && topildi.oqituvchi_id !== kontekst.oqituvchiId) {
     return null;

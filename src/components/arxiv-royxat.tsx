@@ -48,8 +48,14 @@ function hajmFormatla(bayt: number): string {
   return `${mb.toFixed(1)} MB`;
 }
 
-function qolganKunlar(muddatIso: string): { matn: string; tugagan: boolean } {
-  const farqMs = new Date(muddatIso).getTime() - Date.now();
+function qolganKunlar(
+  muddatIso: string,
+  hozirMs: number | null
+): { matn: string; tugagan: boolean } {
+  if (hozirMs === null) {
+    return { matn: "Saqlanmoqda", tugagan: false };
+  }
+  const farqMs = new Date(muddatIso).getTime() - hozirMs;
   const kun = Math.ceil(farqMs / (1000 * 60 * 60 * 24));
   if (kun <= 0) {
     return { matn: "Muddati tugagan", tugagan: true };
@@ -77,6 +83,11 @@ export function ArxivRoyxat({
     null
   );
   const [bannerOchiq, setBannerOchiq] = useState(saqlandiBanner);
+  const [hozirMs, setHozirMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    setHozirMs(Date.now());
+  }, []);
 
   const filtrFaol = Boolean(
     qidiruv.trim() || sanaDan || sanaGacha || turi !== "barchasi"
@@ -365,7 +376,7 @@ export function ArxivRoyxat({
         <div className="overflow-hidden rounded-[8px] border border-[#E5E7EB] bg-white">
           <ul className="divide-y divide-[#E5E7EB]">
             {yozuvlar.map((yozuv) => {
-              const muddat = qolganKunlar(yozuv.muddati_tugash_vaqti);
+              const muddat = qolganKunlar(yozuv.muddati_tugash_vaqti, hozirMs);
               const yuklabOlinmoqda = yuklabOlinayotganId === yozuv.id;
               return (
                 <li

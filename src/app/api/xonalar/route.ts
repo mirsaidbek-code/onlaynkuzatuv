@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getJoriySessiya, getSupabaseUserClient } from "@/lib/auth";
 import {
+  COOKIE_DEMO_XONALAR,
+  getCookieDemoXonalar,
   xonalarRoyxatiniOlish,
   yangiXonaYaratish,
 } from "@/lib/supabase";
@@ -80,7 +82,7 @@ export async function POST(request: Request) {
       supabaseClient,
     });
 
-    return NextResponse.json(
+    const javob = NextResponse.json(
       {
         xona,
         manba,
@@ -89,6 +91,26 @@ export async function POST(request: Request) {
       },
       { status: 201 }
     );
+
+    // Serverless (Vercel) muhitida Supabase ulanmagan (sinov) rejimida yangi xona
+    // keyingi so'rovlarda (/panel/[kod], /) yo'qolmasligi uchun cookie'ga saqlaymiz
+    if (manba === "sinov") {
+      const avvalgi = await getCookieDemoXonalar();
+      const yangilangan = [
+        xona,
+        ...avvalgi.filter((item) => item.kod.toLowerCase() !== xona.kod.toLowerCase()),
+      ].slice(0, 10);
+
+      javob.cookies.set(COOKIE_DEMO_XONALAR, JSON.stringify(yangilangan), {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 7,
+      });
+    }
+
+    return javob;
   } catch (err) {
     console.error("POST /api/xonalar xatosi:", err);
     return NextResponse.json(
