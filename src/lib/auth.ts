@@ -191,6 +191,203 @@ async function supabaseOqituvchiTopish({
   return null;
 }
 
+const ADMIN_EMAILS_DEFAULT = [
+  "turgunovmirsaidbek010@gmail.com",
+  "admin@onlaynkuzatuv.uz",
+];
+
+function isAdminEmail(email: string): boolean {
+  const norm = email.trim().toLowerCase();
+  const envRaw = process.env.ADMIN_EMAILS ?? "";
+  const envList = envRaw
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return [...ADMIN_EMAILS_DEFAULT, ...envList].includes(norm);
+}
+
+export async function oqituvchiRoyxatdanOtish({
+  ism,
+  email,
+  parol,
+}: {
+  ism: string;
+  email: string;
+  parol: string;
+}): Promise<
+  | {
+      ok: true;
+      sessiya: JoriySessiya;
+      demoToken?: string;
+    }
+  | {
+      ok: false;
+      xato: string;
+      status: number;
+    }
+> {
+  const tozaIsm = ism.trim();
+  const tozaEmail = email.trim().toLowerCase();
+
+  if (tozaIsm.length < 2) {
+    return {
+      ok: false,
+      xato: "Ism-familiya kamida 2 ta belgidan iborat bo'lishi kerak.",
+      status: 400,
+    };
+  }
+
+  if (!tozaEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tozaEmail)) {
+    return {
+      ok: false,
+      xato: "To'g'ri email manzilini kiriting.",
+      status: 400,
+    };
+  }
+
+  if (parol.length < 6) {
+    return {
+      ok: false,
+      xato: "Parol kamida 6 ta belgidan iborat bo'lishi kerak.",
+      status: 400,
+    };
+  }
+
+  const rol: "admin" | "oqituvchi" = isAdminEmail(tozaEmail)
+    ? "admin"
+    : "oqituvchi";
+
+  if (isSupabaseConfigured()) {
+    const adminClient = getSupabaseServerClient();
+    const anon = getSupabaseAnonClient();
+    if (!adminClient || !anon) {
+      return {
+        ok: false,
+        xato: "Supabase autentifikatsiya xizmatiga ulanib bo'lmadi.",
+        status: 503,
+      };
+    }
+
+    const { data: mavjud } = await adminClient
+      .from("oqituvchilar")
+      .select("id")
+      .eq("email", tozaEmail)
+      .maybeSingle();
+
+    if (mavjud) {
+      return {
+        ok: false,
+        xato: "Bu email bilan akkaunt allaqachon mavjud. Kirish bo'limidan kiring.",
+        status: 409,
+      };
+    }
+
+    const { data: authData, error: authErr } =
+      await adminClient.auth.admin.createUser({
+        email: tozaEmail,
+        password: parol,
+        email_confirm: true,
+        user_metadata: { ism: tozaIsm, rol },
+      });
+
+    if (authErr || !authData.user) {
+      const msg = authErr?.message ?? "";
+      if (msg.toLowerCase().includes("already")) {
+        return {
+          ok: false,
+          xato: "Bu email bilan akkaunt allaqachon mavjud. Kirish bo'limidan kiring.",
+          status: 409,
+        };
+      }
+      return {
+        ok: false,
+        xato: msg || "Akkaunt yaratib bo'lmadi. Qayta urinib ko'ring.",
+        status: 400,
+      };
+    }
+
+    const { data: qator, error: dbErr } = await adminClient
+      .from("oqituvchilar")
+      .insert({
+        auth_user_id: authData.user.id,
+        ism: tozaIsm,
+        email: tozaEmail,
+        rol,
+        faol: true,
+      })
+      .select("id, auth_user_id, ism, email, telefon, rol, faol, yaratilgan_vaqt")
+      .single();
+
+    if (dbErr || !qator) {
+      await adminClient.auth.admin.deleteUser(authData.user.id).catch(() => {});
+      return {
+        ok: false,
+        xato: "Foydalanuvchi profilini saqlab bo'lmadi.",
+        status: 500,
+      };
+    }
+
+    const { data: signInData, error: signInErr } =
+      await anon.auth.signInWithPassword({
+        email: tozaEmail,
+        password: parol,
+      });
+
+    if (signInErr || !signInData.session) {
+      return {
+        ok: false,
+        xato: "Akkaunt yaratildi, lekin avtomatik kirib bo'lmadi. Kirish bo'limidan kiring.",
+        status: 201,
+      };
+    }
+
+    return {
+      ok: true,
+      sessiya: {
+        oqituvchi: qator as Oqituvchi,
+        accessToken: signInData.session.access_token,
+        refreshToken: signInData.session.refresh_token,
+        manba: "supabase",
+      },
+    };
+  }
+
+  // Sinov rejimi (Supabase ulanmagan holatda)
+  const royxat = getSinovOqituvchilar();
+  if (royxat.some((o) => o.email?.toLowerCase() === tozaEmail)) {
+    return {
+      ok: false,
+      xato: "Bu email bilan akkaunt allaqachon mavjud. Kirish bo'limidan kiring.",
+      status: 409,
+    };
+  }
+
+  const yangi: SinovOqituvchi = {
+    id: `demo-user-${Date.now()}`,
+    auth_user_id: `demo-auth-${Date.now()}`,
+    ism: tozaIsm,
+    email: tozaEmail,
+    telefon: null,
+    rol,
+    faol: true,
+    yaratilgan_vaqt: new Date().toISOString(),
+    parol,
+  };
+  royxat.push(yangi);
+
+  const { parol: _p, ...oqituvchi } = yangi;
+  void _p;
+  return {
+    ok: true,
+    sessiya: {
+      oqituvchi,
+      accessToken: null,
+      manba: "sinov",
+    },
+    demoToken: demoTokenImzola(oqituvchi.id),
+  };
+}
+
 export async function oqituvchiKirish({
   login,
   parol,

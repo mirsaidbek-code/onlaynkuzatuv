@@ -16,6 +16,7 @@ function ochiqYolmi(pathname: string): boolean {
   if (pathname === "/kirish") return true;
   if (pathname.startsWith("/xona/")) return true;
   if (pathname === "/api/auth/kirish") return true;
+  if (pathname === "/api/auth/royxatdan-otish") return true;
   if (pathname === "/api/auth/chiqish") return true;
   if (pathname === "/api/health") return true;
   if (pathname === "/api/diagnostika/xato") return true;

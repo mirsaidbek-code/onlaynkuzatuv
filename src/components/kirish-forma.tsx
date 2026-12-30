@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { AlertCircle, Loader2, Lock, ShieldCheck, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,33 +12,69 @@ interface KirishFormaProps {
   sinovRejimi: boolean;
 }
 
+type Rejim = "kirish" | "royxat";
+
 export function KirishForma({ keyingiManzil, sinovRejimi }: KirishFormaProps) {
   const router = useRouter();
+  const [rejim, setRejim] = useState<Rejim>("kirish");
+  const [ism, setIsm] = useState("");
   const [login, setLogin] = useState("");
   const [parol, setParol] = useState("");
   const [yuklanmoqda, setYuklanmoqda] = useState(false);
   const [xato, setXato] = useState<string | null>(null);
 
+  function rejimOzgartir(yangi: Rejim) {
+    setRejim(yangi);
+    setXato(null);
+  }
+
   async function yuborish(e: FormEvent) {
     e.preventDefault();
     setXato(null);
 
-    if (!login.trim() || !parol) {
-      setXato("Email/telefon va parolni kiriting.");
-      return;
+    if (rejim === "royxat") {
+      if (ism.trim().length < 2) {
+        setXato("Ism-familiyangizni kiriting (kamida 2 ta belgi).");
+        return;
+      }
+      if (!login.trim().includes("@")) {
+        setXato("To'g'ri email manzilini kiriting.");
+        return;
+      }
+      if (parol.length < 6) {
+        setXato("Parol kamida 6 ta belgidan iborat bo'lishi kerak.");
+        return;
+      }
+    } else {
+      if (!login.trim() || !parol) {
+        setXato("Email/telefon va parolni kiriting.");
+        return;
+      }
     }
 
     setYuklanmoqda(true);
     try {
-      const javob = await fetch("/api/auth/kirish", {
+      const endpoint =
+        rejim === "royxat" ? "/api/auth/royxatdan-otish" : "/api/auth/kirish";
+      const payload =
+        rejim === "royxat"
+          ? { ism: ism.trim(), email: login.trim(), parol }
+          : { login: login.trim(), parol };
+
+      const javob = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ login: login.trim(), parol }),
+        body: JSON.stringify(payload),
       });
 
       const data = (await javob.json()) as { xato?: string };
       if (!javob.ok) {
-        setXato(data.xato ?? "Tizimga kirib bo'lmadi.");
+        setXato(
+          data.xato ??
+            (rejim === "royxat"
+              ? "Ro'yxatdan o'tib bo'lmadi."
+              : "Tizimga kirib bo'lmadi.")
+        );
         return;
       }
 
@@ -64,39 +100,95 @@ export function KirishForma({ keyingiManzil, sinovRejimi }: KirishFormaProps) {
             Onlayn Kuzatuv
           </h1>
           <p className="mt-1 text-[14px] text-[#4B5563]">
-            O&apos;qituvchi paneliga kirish
+            Dars va imtihon xonalarini boshqarish
           </p>
         </div>
 
         <Card>
-          <CardHeader className="border-b border-[#E5E7EB]">
-            <CardTitle className="text-[18px] font-semibold">
-              Tizimga kirish
-            </CardTitle>
-            <p className="text-[13px] text-[#4B5563]">
-              Administrator bergan email yoki telefon raqamingiz bilan kiring.
-            </p>
+          <CardHeader className="space-y-3 border-b border-[#E5E7EB]">
+            <div className="grid grid-cols-2 gap-1 rounded-[6px] border border-[#E5E7EB] bg-[#F8F9FA] p-1">
+              <button
+                type="button"
+                onClick={() => rejimOzgartir("kirish")}
+                disabled={yuklanmoqda}
+                className={`rounded-[4px] px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                  rejim === "kirish"
+                    ? "bg-[#1E3A5F] text-white"
+                    : "text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                Kirish
+              </button>
+              <button
+                type="button"
+                onClick={() => rejimOzgartir("royxat")}
+                disabled={yuklanmoqda}
+                className={`rounded-[4px] px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                  rejim === "royxat"
+                    ? "bg-[#1E3A5F] text-white"
+                    : "text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                Ro&apos;yxatdan o&apos;tish
+              </button>
+            </div>
+            <div>
+              <CardTitle className="text-[18px] font-semibold">
+                {rejim === "royxat" ? "Yangi akkaunt yaratish" : "Tizimga kirish"}
+              </CardTitle>
+              <p className="mt-0.5 text-[13px] text-[#4B5563]">
+                {rejim === "royxat"
+                  ? "Email va parol bilan ro'yxatdan o'ting — darhol xona ocha olasiz."
+                  : "O'z email manzilingiz va parolingiz bilan kiring."}
+              </p>
+            </div>
           </CardHeader>
 
           <CardContent className="p-6">
             <form onSubmit={yuborish} className="space-y-4">
+              {rejim === "royxat" && (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="ism-input"
+                    className="block text-[14px] font-medium text-[#111827]"
+                  >
+                    Ism-familiya
+                  </label>
+                  <Input
+                    id="ism-input"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Masalan: Azizbek Karimov"
+                    value={ism}
+                    onChange={(e) => setIsm(e.target.value)}
+                    hasError={Boolean(xato && ism.trim().length < 2)}
+                    disabled={yuklanmoqda}
+                    autoFocus
+                  />
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <label
                   htmlFor="login-input"
                   className="block text-[14px] font-medium text-[#111827]"
                 >
-                  Email yoki telefon
+                  {rejim === "royxat" ? "Email" : "Email yoki telefon"}
                 </label>
                 <Input
                   id="login-input"
-                  type="text"
-                  autoComplete="username"
-                  placeholder="oqituvchi@markaz.uz yoki +998901234567"
+                  type={rejim === "royxat" ? "email" : "text"}
+                  autoComplete={rejim === "royxat" ? "email" : "username"}
+                  placeholder={
+                    rejim === "royxat"
+                      ? "sizning@email.com"
+                      : "sizning@email.com yoki +998901234567"
+                  }
                   value={login}
                   onChange={(e) => setLogin(e.target.value)}
                   hasError={Boolean(xato)}
                   disabled={yuklanmoqda}
-                  autoFocus
+                  autoFocus={rejim === "kirish"}
                 />
               </div>
 
@@ -110,8 +202,14 @@ export function KirishForma({ keyingiManzil, sinovRejimi }: KirishFormaProps) {
                 <Input
                   id="parol-input"
                   type="password"
-                  autoComplete="current-password"
-                  placeholder="Parolingizni kiriting"
+                  autoComplete={
+                    rejim === "royxat" ? "new-password" : "current-password"
+                  }
+                  placeholder={
+                    rejim === "royxat"
+                      ? "Kamida 6 ta belgi"
+                      : "Parolingizni kiriting"
+                  }
                   value={parol}
                   onChange={(e) => setParol(e.target.value)}
                   hasError={Boolean(xato)}
@@ -129,16 +227,18 @@ export function KirishForma({ keyingiManzil, sinovRejimi }: KirishFormaProps) {
               <Button type="submit" className="w-full" disabled={yuklanmoqda}>
                 {yuklanmoqda ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
+                ) : rejim === "royxat" ? (
+                  <UserPlus className="h-4 w-4" />
                 ) : (
                   <Lock className="h-4 w-4" />
                 )}
-                Kirish
+                {rejim === "royxat" ? "Ro'yxatdan o'tish" : "Kirish"}
               </Button>
             </form>
 
             <div className="mt-5 border-t border-[#E5E7EB] pt-4 text-center text-[12px] text-[#4B5563]">
-              Ochiq ro&apos;yxatdan o&apos;tish yopiq. O&apos;qituvchi
-              akkauntini faqat tizim administratori qo&apos;shadi.
+              Xona havolasini olgan o&apos;quvchilarga ro&apos;yxatdan o&apos;tish
+              shart emas — ular faqat ismi bilan kiradi.
             </div>
           </CardContent>
         </Card>
@@ -146,7 +246,7 @@ export function KirishForma({ keyingiManzil, sinovRejimi }: KirishFormaProps) {
         {sinovRejimi && (
           <div className="rounded-[8px] border border-[#E5E7EB] bg-white px-4 py-3 text-[12px] text-[#4B5563]">
             <div className="font-medium text-[#111827]">
-              Lokal sinov rejimi (Supabase ulanmagan)
+              Sinov rejimi (Supabase hali ulanmagan)
             </div>
             <div className="mt-1 space-y-0.5">
               <div>
@@ -157,16 +257,9 @@ export function KirishForma({ keyingiManzil, sinovRejimi }: KirishFormaProps) {
                 / <code className="text-[#111827]">admin1234</code>
               </div>
               <div>
-                1-o&apos;qituvchi:{" "}
+                O&apos;qituvchi:{" "}
                 <code className="text-[#111827]">
                   oqituvchi@onlaynkuzatuv.uz
-                </code>{" "}
-                / <code className="text-[#111827]">demo1234</code>
-              </div>
-              <div>
-                2-o&apos;qituvchi:{" "}
-                <code className="text-[#111827]">
-                  oqituvchi2@onlaynkuzatuv.uz
                 </code>{" "}
                 / <code className="text-[#111827]">demo1234</code>
               </div>

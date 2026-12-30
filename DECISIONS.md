@@ -26,6 +26,7 @@ Loyiha bo'yicha qabul qilingan barcha mahsulot va texnik qarorlar jurnali.
 | 2026-12-29 | **O'qituvchi kirish ekrani (`/kirish`) va HttpOnly cookie sessiya:** `DESIGN.md` tokenlari bilan markazlashtirilgan kirish kartasi; Supabase Auth tokenlari `HttpOnly` cookie'da saqlanadi | Ochiq ro'yxatdan o'tish yopiq, middleware va Server Component'lar sessiyani xavfsiz tekshirishi hamda Supabase RLS foydalanuvchi JWT'si bilan ishlashi uchun |
 | 2026-12-29 | **Texnik admin paneli (`/admin`):** `DESIGN.md` tokenlari asosida 3 ta statistika kartasi + 2 ustunli o'qituvchi qo'shish va boshqarish paneli; Supabase Auth Admin API + `oqituvchilar` jadvaliga bir vaqtda yozish | Tizim egasi kod yozmasdan o'qituvchilarni qo'shishi, bloklashi, parolini tiklashi va haftalik sessiyalarni kuzatishi uchun |
 | 2026-12-29 | **O'quvchi to'g'ridan-to'g'ri xonaga kiradi:** ism va rozilik yuborilganda `qabul_qilindi` holati bilan darhol xonaga ulanadi (kutish tasdig'i talab qilinmaydi) | Foydalanuvchi talabi: ism kiritilgandan keyin o'quvchi kutib qolmasdan darhol darsga kirib ketishi uchun |
+| 2026-12-30 | **Ochiq email ro'yxatdan o'tish (`/kirish`):** oddiy foydalanuvchilar ham, admin ham (`turgunovmirsaidbek010@gmail.com` yoki `ADMIN_EMAILS`) o'z emaili va paroli bilan ro'yxatdan o'tib kirishi mumkin; xona havolasini olgan o'quvchilar esa emailsiz faqat ismi bilan kiradi | Foydalanuvchi talabi: har kim o'z emaili bilan akkaunt ochib foydalana olishi uchun |
 
 ## OCHIQ SAVOLLAR
 
