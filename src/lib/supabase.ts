@@ -89,8 +89,13 @@ export interface OqituvchiKontekst {
 }
 
 function getEffectiveClient(kontekst?: OqituvchiKontekst): SupabaseClient | null {
+  // Server tomonida sessiya allaqachon getJoriySessiya() bilan tekshirilgan va
+  // barcha so'rovlar oqituvchi_id bo'yicha filtrlangan; service role client RLS/JWT
+  // uzilishlarisiz barqaror ishlaydi (RLS esa tashqi anon/browser so'rovlarini himoya qiladi).
+  const server = getSupabaseServerClient();
+  if (server) return server;
   if (kontekst?.supabaseClient) return kontekst.supabaseClient;
-  return getSupabaseServerClient();
+  return null;
 }
 
 /**
